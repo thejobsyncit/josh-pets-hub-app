@@ -1,0 +1,8 @@
+{
+  "appId": "com.joshpetshub.app",
+  "appName": "Josh Pets Hub",
+  "webDir": "dist",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}
