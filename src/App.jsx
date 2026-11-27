@@ -6,6 +6,7 @@ import { store } from './store/index.js';
 import MainLayout from './layouts/MainLayout.jsx';
 import PageLoader from './components/layout/PageLoader.jsx';
 import ScrollToTop from './components/layout/ScrollToTop.jsx';
+import AndroidBackButton from './components/AndroidBackButton.jsx';
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
 import AuthModal from './components/widgets/AuthModal.jsx';
 import { fetchSubscriptionPlans } from './services/subscriptionPlanService.js';
@@ -83,6 +84,7 @@ function App() {
     <Provider store={store}>
       <ErrorBoundary>
         <BrowserRouter>
+        <AndroidBackButton />
           <ScrollToTop />
           {/* Global Guest Auth Popup Modal */}
           <AuthModal />
@@ -204,7 +206,7 @@ function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
-      </BrowserRouter>
+       </BrowserRouter>
       </ErrorBoundary>
     </Provider>
   );
