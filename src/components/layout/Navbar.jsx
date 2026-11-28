@@ -1107,11 +1107,14 @@ const Navbar = () => {
             <span className="text-[10px] font-bold">Home</span>
           </Link>
           
-          <Link to="/shop" className={`flex flex-col items-center justify-center w-full h-full gap-1 ${isActive('/shop') ? 'text-primary' : 'text-slate-400'}`}>
-            <Store size={20} className={isActive('/shop') ? 'fill-primary/20' : ''} />
-            <span className="text-[10px] font-bold">Shop</span>
-          </Link>
-
+        <button
+          type="button"
+          onClick={(e) => handleServicesNavigation(e, '/services')}
+          className={`flex flex-col items-center justify-center w-full h-full gap-1 bg-transparent border-0 cursor-pointer ${isServicesActive() ? 'text-primary' : 'text-slate-400'}`}
+        >
+          <Briefcase size={20} className={isServicesActive() ? 'fill-primary/20' : ''} />
+          <span className="text-[10px] font-bold">Services</span>
+        </button>
           {/* Center Floating Cart Button */}
           <button 
             type="button"

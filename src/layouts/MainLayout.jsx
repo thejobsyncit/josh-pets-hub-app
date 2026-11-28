@@ -10,8 +10,11 @@ import ErrorBoundary from '../components/ui/ErrorBoundary.jsx';
 import { fetchCart } from '../store/slices/cartSlice.js';
 import { fetchWishlist } from '../store/slices/wishlistSlice.js';
 import { fetchProfile } from '../store/slices/authSlice.js';
+import { Capacitor } from '@capacitor/core';
+// import AppTabBar from '../components/layout/AppTabBar.jsx';
 
 const MainLayout = () => {
+  const isApp = Capacitor.isNativePlatform();
   const dispatch = useDispatch();
   const location = useLocation();
   const authUser = useSelector((state) => state.auth?.user);
@@ -43,20 +46,22 @@ const MainLayout = () => {
     dispatch(fetchWishlist());
   }, [dispatch, userIdentifier]);
 
-  return (
-    <div className="min-h-screen flex flex-col bg-secondary">
-      {/* Premium Sticky Header */}
-      <Navbar />
-
+   return (
+     <div
+       className="min-h-screen flex flex-col bg-secondary"
+       style={isApp ? { paddingTop: 'env(safe-area-inset-top)' } : undefined}
+     >
+       <Navbar />
       {/* Main Outlet page Content */}
-      <main className="flex-grow pb-20 lg:pb-0">
+      <main className= {isApp ? 'flex-grow pb-24 ' : 'flex-grow pb-20 lg:pb-0'}>
         <ErrorBoundary>
           <Outlet />
         </ErrorBoundary>
       </main>
 
+
       {/* Premium Footer - Uses compact streamlined variant on provider dashboards */}
-      <Footer compact={isProviderDashboard} />
+      {!isApp && <Footer compact={isProviderDashboard} />}
 
       {/* Lead Consultation Popup Modal */}
       <LeadConsultationModal />
@@ -66,6 +71,7 @@ const MainLayout = () => {
 
       {/* Interactive Cookie Consent Banner & Preferences Modal */}
       <CookieConsent />
+{/*       {isApp && <AppTabBar />} */}
     </div>
   );
 };
