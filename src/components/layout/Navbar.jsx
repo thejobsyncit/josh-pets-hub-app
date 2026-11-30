@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { Search, Heart, ShoppingBag, ShoppingCart, Store, Menu, X, ChevronDown, User, LogOut, PawPrint, Briefcase, Lock, ShieldAlert, Home, Scissors, Footprints, Truck, GraduationCap, Stethoscope } from 'lucide-react';
@@ -15,6 +16,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const location = useLocation();
+  const isApp = Capacitor.isNativePlatform();
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [petsMenuOpen, setPetsMenuOpen] = useState(false);
@@ -383,7 +385,7 @@ const Navbar = () => {
       <header className="sticky top-0 left-0 w-full z-40 transition-all duration-300">
 
         {/* Top Auto-Scrolling Announcement Bar (Infinite Marquee Ticker) */}
-        {!shouldHideAnnouncementBar && announcementSettings.isEnabled !== false && (announcements.length > 0 ? announcements : defaultAnnouncementItems).length > 0 && (
+       {!isApp && !shouldHideAnnouncementBar && announcementSettings.isEnabled !== false && (announcements.length > 0 ? announcements : defaultAnnouncementItems).length > 0 && (
           <div className="relative bg-[#1D3B2E] text-white py-1.5 overflow-hidden border-b border-white/10 select-none">
             {/* Left fade gradient for smooth entrance */}
             <div className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-16 bg-gradient-to-r from-[#1D3B2E] to-transparent z-10" />
@@ -756,7 +758,7 @@ const Navbar = () => {
                     setIsCartOpen(true);
                   }
                 }}
-                className="hidden md:block p-1 text-white hover:text-accent-light transition relative cursor-pointer"
+                className={`${isApp ? 'block' : 'hidden md:block'} p-1 text-white hover:text-accent-light transition relative cursor-pointer`}
                 title="Open Cart"
               >
                 <ShoppingBag size={18} />
@@ -807,7 +809,7 @@ const Navbar = () => {
               </div>
 
               {/* Mobile Auth & Logout Controls (< lg) */}
-              <div className="flex lg:hidden items-center gap-1.5 ml-0.5">
+              <div className={`${isApp ? 'hidden' : 'flex'} items-center gap-1 px-2 py-1 text-[11px] font-black uppercase tracking-wider bg-rose-600/30 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-400/40 rounded transition cursor-pointer`}>
                 {isAuthenticated ? (
                   <>
                     <Link
@@ -875,6 +877,7 @@ const Navbar = () => {
               </div>
 
               {/* User Profile Card & Quick Actions in Mobile Drawer Header */}
+              <div className={isApp ? 'hidden' : ''}>
               {isAuthenticated ? (
                 <div className="mb-6 p-3.5 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
                   <div className="flex items-center gap-3 mb-3">
@@ -926,7 +929,8 @@ const Navbar = () => {
                     Sign Up
                   </Link>
                 </div>
-              )}
+               )}
+           </div>
 
               {/* Mobile links list */}
               <div className="space-y-1 text-xs font-semibold uppercase tracking-wider">
@@ -1028,7 +1032,7 @@ const Navbar = () => {
                       navigate('/wishlist');
                     }
                   }} 
-                  className="w-full flex items-center justify-between py-3 hover:text-accent-light border-b border-white/5 text-left text-white cursor-pointer"
+                  className={`${isApp ? 'hidden' : 'flex'} w-full items-center justify-between py-3 hover:text-accent-light border-b border-white/5 text-left text-white cursor-pointer`}
                 >
                   <span className="flex items-center gap-2">
                     <Heart size={15} /> Wishlist
@@ -1100,7 +1104,7 @@ const Navbar = () => {
       )}
 
       {/* MOBILE BOTTOM NAVIGATION BAR (App-like feel) */}
-      <div className="lg:hidden fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 z-50 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+      <div className={`${isApp ? 'hidden' : 'lg:hidden'} fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 z-50 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.05)]`}>
         <div className="flex justify-around items-center h-16 px-2">
           <Link to="/" className={`flex flex-col items-center justify-center w-full h-full gap-1 ${isActive('/') ? 'text-primary' : 'text-slate-400'}`}>
             <Home size={20} className={isActive('/') ? 'fill-primary/20' : ''} />

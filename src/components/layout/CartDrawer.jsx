@@ -68,8 +68,8 @@ const CartDrawer = ({ isOpen, onClose }) => {
         className="absolute inset-0 bg-primary/40 backdrop-blur-sm transition-opacity"
       ></div>
 
-      <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-secondary flex flex-col shadow-2xl">
+      <div className="absolute inset-y-0 right-0 flex w-full max-w-[30.5rem] pl-10">
+        <div className="w-full min-w-0 bg-secondary flex flex-col shadow-2xl">
           {/* Header */}
           <div className="px-6 py-6 bg-primary text-white flex justify-between items-center border-b border-white/10">
             <h2 className="font-serif text-xl tracking-wider text-accent flex items-center gap-2">
@@ -81,7 +81,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
           </div>
 
           {/* Cart Contents */}
-          <div className="flex-grow overflow-y-auto px-6 py-4">
+          <div className="flex-grow overflow-y-auto overflow-x-hidden px-4 py-4">
             {/* Free Shipping Progress Indicator */}
             {items.length > 0 && (
               <div className="mb-6 p-4 bg-white border border-beige shadow-sm">
@@ -157,22 +157,22 @@ const CartDrawer = ({ isOpen, onClose }) => {
                           e.currentTarget.onerror = null;
                           e.currentTarget.src = 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=800';
                         }}
-                        className="w-20 h-20 object-cover bg-gray-50 border border-beige"
+                        className="w-20 h-20 shrink-0 object-cover bg-gray-50 border border-beige"
                       />
-                      <div className="ml-4 flex-grow flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-start">
-                            <div>
+                      <div className="ml-3 flex-grow min-w-0 flex flex-col justify-between">
+                          <div>
+                              <div className="flex justify-between items-start gap-2">
+                                <div className="min-w-0">
                               <span className="text-[10px] uppercase tracking-widest text-accent font-semibold">
                                 {item.product?.brand || 'Josh Pets Hub'}
                               </span>
-                              <h4 className="text-xs font-semibold text-primary truncate max-w-[180px]">
+                              <h4 className="text-xs font-semibold text-primary truncate">
                                 {item.product?.name || 'Product'}
                               </h4>
                             </div>
                             <button 
                               onClick={() => handleRemove(pId)}
-                              className="text-gray-400 hover:text-red-500 cursor-pointer"
+                              className="shrink-0 p-1 text-gray-400 hover:text-red-500 cursor-pointer"
                             >
                               <Trash2 size={16} />
                             </button>
@@ -224,7 +224,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
 
           {/* Footer Calculations */}
           {items.length > 0 && (
-            <div className="bg-white border-t border-beige p-6 space-y-4">
+            <div className="bg-white border-t border-beige p-4 space-y-4">
               {/* Coupon Form */}
               <form onSubmit={handleApplyCoupon} className="flex gap-2">
                 <input
@@ -232,7 +232,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                   placeholder="PROMO CODE"
                   value={couponCode}
                   onChange={(e) => setCouponCode(e.target.value)}
-                  className="flex-grow px-3 py-2 border border-beige text-xs uppercase tracking-wider focus:outline-none focus:border-primary"
+                  className="min-w-0 flex-grow px-3 py-2 border border-beige text-xs uppercase tracking-wider focus:outline-none focus:border-primary"
                 />
                 <button 
                   type="submit" 

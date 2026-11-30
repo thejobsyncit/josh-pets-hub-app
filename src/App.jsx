@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
@@ -59,6 +60,7 @@ const CrmPortal = lazyWithRetry(() => import('./pages/crm/CrmPortal.jsx'), 'CrmP
 const NotFound = lazyWithRetry(() => import('./pages/NotFound.jsx'), 'NotFound');
 
 // India Pet Hub Pillars
+const AppHome = lazy(() => import('./pages/AppHome.jsx'));
 const PetClassifieds = lazy(() => import('./pages/pets/PetClassifieds.jsx'));
 const PetClassifiedDetail = lazy(() => import('./pages/pets/PetClassifiedDetail.jsx'));
 const AdoptionShelter = lazy(() => import('./pages/pets/AdoptionShelter.jsx'));
@@ -74,7 +76,7 @@ const PetTraining = lazy(() => import('./pages/services/PetTraining.jsx'));
 const PetInsurance = lazy(() => import('./pages/services/PetInsurance.jsx'));
 const VeterinaryServices = lazy(() => import('./pages/services/VeterinaryServices.jsx'));
 const ChatConsole = lazy(() => import('./pages/ChatConsole.jsx'));
-
+const isApp = Capacitor.isNativePlatform();
 function App() {
   useEffect(() => {
     fetchSubscriptionPlans();
@@ -112,7 +114,7 @@ function App() {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<MainLayout />}>
-              <Route index element={<Home />} />
+             <Route index element={isApp ? <AppHome /> : <Home />} />
               
               {/* Catalog Pages */}
               <Route path="shop" element={<Shop />} />

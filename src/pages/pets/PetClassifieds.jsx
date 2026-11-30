@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import AppPetGrid from '../../pages/pets/AppPetGrid.jsx';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { Search, MapPin, MessageSquare, ShieldCheck, Tag, Phone, X, Heart, Lock, ShieldAlert, Briefcase, Clock, Syringe, CreditCard, Check, Shield, ChevronRight, ShoppingCart } from 'lucide-react';
@@ -13,6 +15,7 @@ import { DEFAULT_CLASSIFIEDS, savePetOrder, markPetListingAsSold } from '../../d
 const PetClassifieds = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const isApp = Capacitor.isNativePlatform();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated, user } = useSelector((state) => state.auth);
   const wishlistItems = useSelector((state) => state.wishlist?.items || []);
@@ -465,7 +468,24 @@ const PetClassifieds = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8 pb-20">
+        <div className={isApp ? 'px-3 py-3 pb-8' : 'max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8 pb-20'}>
+                  {isApp ? (
+                    <AppPetGrid
+                      listings={filteredListings}
+                      loading={loading}
+                      selectedPetType={selectedPetType}
+                      onSelectType={setSelectedPetType}
+                      searchQuery={searchQuery}
+                      onSearch={setSearchQuery}
+                      wishlistItems={wishlistItems}
+                      onToggleWishlist={handleToggleWishlist}
+                      onChat={handleStartChat}
+                      onBuy={handleBuy}
+                      onAddToCart={handleAddToCart}
+                      navigate={navigate}
+                    />
+                  ) : (
+                  <>
            {/* Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-beige pb-5 sm:pb-6 gap-4">
         <div>
@@ -686,6 +706,8 @@ const PetClassifieds = () => {
           No active classified listings found matching the criteria.
         </div>
       )}
+        </>
+        )}
 
       {/* OVERLAY MODAL: CREATE NEW LISTING (Fully Responsive Mobile/Tablet/Desktop) */}
       {showAddForm && (

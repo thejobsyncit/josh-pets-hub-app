@@ -436,4 +436,8 @@
   animation-play-state: paused;
 }
 
-
+.is-app { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+.is-app body { -webkit-user-select: none; user-select: none; }
+.is-app input, .is-app textarea { -webkit-user-select: text; user-select: text; }
+.is-app button, .is-app a { touch-action: manipulation; }
+.is-app ::-webkit-scrollbar { display: none; }
