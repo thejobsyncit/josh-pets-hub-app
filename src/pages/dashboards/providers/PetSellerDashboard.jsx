@@ -20,6 +20,7 @@ import ProviderProfileSection from '../../../components/dashboards/ProviderProfi
 import ProviderWalletPayoutView from '../../../components/dashboards/ProviderWalletPayoutView.jsx';
 import ProviderReviewsView from '../../../components/dashboards/ProviderReviewsView.jsx';
 import AppSellerHome from '../../../components/dashboards/AppSellerHome.jsx';
+import AppPostPet from '../../../components/dashboards/AppPostPet.jsx';
 
 const PetSellerDashboard = ({ 
   currentProvider, 
@@ -88,7 +89,8 @@ const PetSellerDashboard = ({
 
   const [allListings, setAllListings] = useState(() => {
     const cached = safeGetItem('seller_custom_listings');
-    return Array.isArray(cached) && cached.length > 0 ? cached : DEFAULT_CLASSIFIEDS;
+       if (Capacitor.isNativePlatform()) return [];
+       return Array.isArray(cached) && cached.length > 0 ? cached : DEFAULT_CLASSIFIEDS;
   });
   const [loading, setLoading] = useState(false);
 
@@ -227,7 +229,7 @@ const PetSellerDashboard = ({
       toast.error('Account Verification Pending: SuperAdmin verification is required before editing or managing pet listings.', { duration: 4000 });
       return;
     }
-    setEditListingId(pet._id);
+    setEditListingId(pet._id || pet._id);
     setTitle(pet.title || '');
     const mappedType = pet.petType || 'dogs';
     setPetType(mappedType);
@@ -301,11 +303,11 @@ const PetSellerDashboard = ({
       } else if (data && data.success && Array.isArray(data.data) && data.data.length > 0) {
         setAllListings(data.data);
       } else {
-        setAllListings(prev => (Array.isArray(prev) && prev.length > 0 ? prev : DEFAULT_CLASSIFIEDS));
+        setAllListings(prev => (Array.isArray(prev) && prev.length > 0 ? prev : (isApp ? [] : DEFAULT_CLASSIFIEDS)));
       }
     } catch (err) {
       console.error("Error fetching listings:", err);
-      setAllListings(prev => (Array.isArray(prev) && prev.length > 0 ? prev : DEFAULT_CLASSIFIEDS));
+      setAllListings(prev => (Array.isArray(prev) && prev.length > 0 ? prev : (isApp ? [] : DEFAULT_CLASSIFIEDS)));
     } finally {
       setLoading(false);
     }
@@ -740,7 +742,8 @@ const PetSellerDashboard = ({
       */}
       {isApp && (
               <>
-                {!activeChatContact && (
+{/*                 {!activeChatContact && ( */}
+                  {false && (
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(true)}
@@ -824,7 +827,7 @@ const PetSellerDashboard = ({
 
                   <main className={isApp ? 'flex-1 min-w-0 px-3 pt-3 pb-10 overflow-x-hidden' : 'flex-1 min-w-0 px-6 lg:px-8 pt-12 pb-10 overflow-x-hidden'}>
               {isApp && (
-                <h1 className="text-lg font-black text-[#0F2E23] mb-3">
+                <h1 className={activeTab === 'home' ? 'hidden' : 'text-lg font-black text-[#0F2E23] mb-3'}>
                   {navItems.find((n) => n.id === activeTab)?.label || 'Seller Dashboard'}
                 </h1>
               )}
@@ -973,6 +976,11 @@ const PetSellerDashboard = ({
                             onOpenTab={handleTabChange}
                             onPost={handleAddNew}
                             onPlan={onOpenPlanDetails}
+                                                        onLogout={() => {
+                                                          dispatch(logout());
+                                                          toast.success('Logged out successfully');
+                                                          navigate('/');
+                                                        }}
                           />
                         )}
                         {isApp && activeTab !== 'home' && (
@@ -1050,7 +1058,7 @@ const PetSellerDashboard = ({
                                                       <MessageSquare size={15} />
                                                     </button>
                                                     {!isSold && (
-                                                      <button onClick={() => handleSellOne(pet._id)} className="h-9 px-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-[11px] font-black uppercase">
+                                                      <button onClick={() => handleSellOne(pet._id || pet._id)} className="h-9 px-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-[11px] font-black uppercase">
                                                         Sell 1
                                                       </button>
                                                     )}
@@ -1124,7 +1132,7 @@ const PetSellerDashboard = ({
                               </button>
                               {!isSold && (
                                 <button 
-                                  onClick={() => handleSellOne(pet._id)}
+                                  onClick={() => handleSellOne(pet._id || pet._id)}
                                   className="px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-700 transition flex items-center justify-center gap-1 text-xs font-black uppercase tracking-wider"
                                   title="Mark 1 Sold Offline"
                                 >
@@ -1376,9 +1384,31 @@ const PetSellerDashboard = ({
 
         </div>
       </main>
+{isApp && showAddForm && (
+  <AppPostPet
+    editListingId={editListingId}
+    breedsByType={SELLER_PET_BREEDS}
+    title={title} setTitle={setTitle}
+    petType={petType} onCategoryChange={handleCategoryChange}
+    breed={breed} setBreed={setBreed}
+    customBreed={customBreed} setCustomBreed={setCustomBreed}
+    isCustomBreed={isCustomBreed} setIsCustomBreed={setIsCustomBreed}
+    age={age} setAge={setAge}
+    quantity={quantity} setQuantity={setQuantity}
+    price={price} setPrice={setPrice}
+    originalPrice={originalPrice} setOriginalPrice={setOriginalPrice}
+    location={location} setLocation={setLocation}
+    contactPhone={contactPhone} setContactPhone={setContactPhone}
+    description={description} setDescription={setDescription}
+    imageFile={imageFile} onImage={(e) => handleFileChange(e, setImageFile)}
+    vaccinationFile={vaccinationFile} onVaccination={(e) => handleFileChange(e, setVaccinationFile)}
+    onClose={handleAttemptCloseAddForm}
+    onSubmit={triggerPayment}
+  />
+)}
 
       {/* OVERLAY MODAL: CREATE NEW LISTING */}
-      {showAddForm && (
+      {showAddForm && !isApp && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           <div onClick={handleAttemptCloseAddForm} className="fixed inset-0 bg-[#0F2E23]/40 backdrop-blur-sm"></div>
           
@@ -1545,7 +1575,7 @@ const PetSellerDashboard = ({
                     accept="image/*"
                     onChange={(e) => handleFileChange(e, setImageFile)}
                     className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#0F2E23] shadow-sm bg-slate-50 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-black file:bg-[#0F2E23] file:text-white hover:file:bg-[#163e30]"
-                    required
+                    required={!editListingId}
                   />
                 </div>
               </div>
