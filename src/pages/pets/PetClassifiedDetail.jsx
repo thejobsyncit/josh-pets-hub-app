@@ -15,11 +15,14 @@ import { getPetListingById, getStoredClassifieds, DEFAULT_CLASSIFIEDS, savePetOr
 import { getStoredAdoptionPets } from '../../data/adoptionPetsData.js';
 import ScrollReveal from '../../components/ui/ScrollReveal.jsx';
 import SharedItemAuthGate from '../../components/ui/SharedItemAuthGate.jsx';
+import { Capacitor } from '@capacitor/core';
+import AppPetDetail from '../../pages/pets/AppPetDetail.jsx';
 
 const PetClassifiedDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const isApp = Capacitor.isNativePlatform();
   const { isAuthenticated, user } = useSelector((state) => state.auth);
   const wishlistItems = useSelector((state) => state.wishlist?.items || []);
 
@@ -411,7 +414,7 @@ const PetClassifiedDetail = () => {
     <div className="min-h-screen bg-[#FAFBF9] pb-24 text-slate-800 font-sans">
       
       {/* 1. TOP BREADCRUMB & ACTION BAR */}
-      <div className="bg-white border-b border-beige sticky top-16 z-20 backdrop-blur-md bg-white/95">
+            <div className={isApp ? 'hidden' : 'bg-white border-b border-beige sticky top-16 z-20 backdrop-blur-md bg-white/95'}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-xs font-bold text-gray-500 truncate">
             <Link to="/pets" className="hover:text-primary transition flex items-center gap-1.5 shrink-0">
@@ -437,7 +440,27 @@ const PetClassifiedDetail = () => {
       </div>
 
       <SharedItemAuthGate itemType="pet" itemName={pet?.title || pet?.breed || pet?.name} itemCategory={pet?.petType}>
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+                {isApp && (
+                  <AppPetDetail
+                    pet={pet}
+                    isSoldOut={isSoldOut}
+                    ownerName={ownerName}
+                    contactPhone={contactPhone}
+                    hasVaccination={hasVaccination}
+                    isImageCert={isImageCert}
+                    isWishlisted={isWishlisted}
+                    similarPets={similarPets}
+                    onBack={() => navigate(-1)}
+                    onShare={handleShare}
+                    onToggleWishlist={handleToggleWishlist}
+                    onChat={handleStartChat}
+                    onBuy={handleBuyNow}
+                    onAddToCart={handleAddToCart}
+                    onViewCert={() => setShowCertModal(true)}
+                    navigate={navigate}
+                  />
+                )}
+                <main className={isApp ? 'hidden' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10'}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           
           {/* ================= LEFT COLUMN: IMAGES & PET DETAILS (7 Cols) ================= */}

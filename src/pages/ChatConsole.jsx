@@ -5,6 +5,7 @@ import { Send, MessageSquare, User, RefreshCw, ArrowLeft, Check, Sparkles, Tag, 
 import { apiRequest } from '../services/api.js';
 import { getPetListingById } from '../data/classifiedsData.js';
 import toast from 'react-hot-toast';
+import { Capacitor } from '@capacitor/core';
 
 // Helper to clean contact/seller IDs from accidental stringified JSON or dirty formats
 const cleanContactId = (val) => {
@@ -74,6 +75,7 @@ const resolvePetListing = (listingId, fallbackListing) => {
 const ChatConsole = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const isApp = Capacitor.isNativePlatform();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, isAuthenticated } = useSelector((state) => state.auth);
 
@@ -562,10 +564,13 @@ const ChatConsole = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-10 pb-20">
+        <div
+          className={isApp ? 'fixed inset-0 z-[70] bg-white flex flex-col' : 'max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-10 pb-20'}
+          style={isApp ? { paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' } : undefined}
+        >
       
       {/* Header */}
-      <div className="flex justify-between items-center border-b border-beige pb-4 mb-6">
+            <div className={isApp ? 'hidden' : 'flex justify-between items-center border-b border-beige pb-4 mb-6'}>
         <div>
           <span className="text-[10px] uppercase tracking-widest text-accent font-bold">💬 DISCUSSION CENTER</span>
           <h1 className="font-serif text-xl md:text-2xl text-primary font-medium mt-1">Direct Messaging</h1>
@@ -590,13 +595,20 @@ const ChatConsole = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 border border-beige bg-white h-[650px] max-h-[75vh] min-h-[480px] shadow-sm overflow-hidden rounded-xl">
+            <div className={isApp ? 'flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 grid-rows-[minmax(0,1fr)] bg-white overflow-hidden' : 'grid grid-cols-1 md:grid-cols-12 border border-beige bg-white h-[650px] max-h-[75vh] min-h-[480px] shadow-sm overflow-hidden rounded-xl'}>
         
         {/* SIDEBAR: CONTACT ROOMS (Left 4 columns) */}
         <aside className={`md:col-span-4 border-r border-beige flex flex-col h-full min-h-0 overflow-hidden bg-white ${showMobileChat ? 'hidden md:flex' : 'flex'}`}>
           <div className="shrink-0 bg-[#FAF9F5] p-3.5 sm:p-4 border-b border-beige text-xs font-bold text-primary">
             <div className="flex justify-between items-center">
-              <span className="uppercase tracking-wider">Active Chats</span>
+                            <span className="flex items-center gap-2 uppercase tracking-wider">
+                              {isApp && (
+                                <button type="button" onClick={() => navigate(-1)} className="p-1 -ml-1" aria-label="Back">
+                                  <ArrowLeft size={18} />
+                                </button>
+                              )}
+                              Active Chats
+                            </span>
               <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{rooms.length}</span>
             </div>
 
@@ -881,7 +893,7 @@ const ChatConsole = () => {
                   placeholder={`Message ${activeContact.name}...`}
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
-                  className="flex-grow px-4 py-2.5 border border-beige rounded-xl text-xs focus:outline-none focus:border-primary bg-[#FAF9F5] shadow-inner"
+                  className="flex-grow px-4 py-2.5 border border-beige rounded-xl text-sm focus:outline-none focus:border-primary bg-[#FAF9F5] shadow-inner"
                   required
                 />
                 <button

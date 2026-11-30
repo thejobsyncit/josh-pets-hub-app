@@ -24,6 +24,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Capacitor } from '@capacitor/core';
 import { INDIAN_STATES_DISTRICTS } from '../../data/indiaLocations.js';
 import { apiRequest } from '../../services/api.js';
 import { fetchProfile, fetchSubscriptionStatus, completeProviderProfile, updateProfile, sanitizeUserForStorage, safeSetItem } from '../../store/slices/authSlice.js';
@@ -54,6 +55,7 @@ export default function ProviderProfileSection({
 }) {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
+  const isApp = Capacitor.isNativePlatform();
 
   const subscription = propSubscription || user?.subscription;
   const now = new Date();
@@ -309,14 +311,14 @@ export default function ProviderProfileSection({
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className={isApp ? 'flex flex-col gap-4 animate-in fade-in duration-300' : 'space-y-6 animate-in fade-in duration-300'}>
       
       {/* 
         ========================================================
         1. ACTIVE SUBSCRIPTION PLAN DETAILS & BILLING CARD
         ========================================================
       */}
-      <div className="bg-gradient-to-br from-[#0F2E23] via-[#143d2f] to-[#0a2018] text-white rounded-3xl p-6 sm:p-7 shadow-lg border border-emerald-800/80">
+      <div className={`bg-gradient-to-br from-[#0F2E23] via-[#143d2f] to-[#0a2018] text-white rounded-3xl p-6 sm:p-7 shadow-lg border border-emerald-800/80 ${isApp ? 'hidden' : ''}`}>
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 border-b border-emerald-800/60 pb-5">
           {/* Plan Info */}
           <div className="space-y-2">
@@ -427,14 +429,14 @@ export default function ProviderProfileSection({
         2. VERIFIED PROVIDER PROFILE & EDIT FORM
         ========================================================
       */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div className={isApp ? 'order-1 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-5' : 'bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6'}>
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-5">
           <div>
             <h3 className="font-serif font-black text-xl text-slate-900 flex items-center gap-2">
               <Building2 size={22} className="text-[#0F2E23]" />
               <span>Provider Business Profile Settings</span>
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className={isApp ? 'hidden' : 'text-xs text-slate-500 mt-1'}>
               Keep your verified contact, location, and operational credentials up to date.
             </p>
           </div>
@@ -452,6 +454,11 @@ export default function ProviderProfileSection({
               <img
                 src={formData.avatar || 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=800&auto=format&fit=crop'}
                 alt="Profile Avatar"
+                                onError={(e) => {
+                                  e.currentTarget.onerror = null;
+                                  const t = encodeURIComponent((formData.businessName || 'P').charAt(0).toUpperCase());
+                                  e.currentTarget.src = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect width='96' height='96' fill='%230F2E23'/><text x='48' y='64' font-size='48' text-anchor='middle' fill='%23ffd000' font-family='sans-serif'>${t}</text></svg>`;
+                                }}
                 className="w-24 h-24 rounded-2xl object-cover border-4 border-white shadow-md"
               />
               <label
@@ -477,7 +484,7 @@ export default function ProviderProfileSection({
               <p className="text-xs text-slate-500">
                 {formData.name ? `Contact Person: ${formData.name}` : 'Contact person name'} • {serviceCategory || 'Service Partner'}
               </p>
-              <p className="text-[11px] text-slate-400">
+              <p className={isApp ? 'hidden' : 'text-[11px] text-slate-400'}>
                 Upload your studio logo or personal professional portrait (Max 2MB).
               </p>
             </div>
@@ -855,7 +862,10 @@ export default function ProviderProfileSection({
           </div>
 
           {/* Submit Button */}
-          <div className="flex justify-end pt-3 border-t border-slate-100">
+                    <div
+                      className={isApp ? 'fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-4 pt-3 [&>button]:w-full [&>button]:justify-center' : 'flex justify-end pt-3 border-t border-slate-100'}
+                      style={isApp ? { paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' } : undefined}
+                    >
             <button
               type="submit"
               disabled={saving}
@@ -874,6 +884,7 @@ export default function ProviderProfileSection({
               )}
             </button>
           </div>
+                    {isApp && <div className="h-20" />}
         </form>
       </div>
     </div>

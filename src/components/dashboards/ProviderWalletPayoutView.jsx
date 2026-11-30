@@ -7,6 +7,7 @@ import {
   HelpCircle, ChevronRight, Lock, Eye, EyeOff
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Capacitor } from '@capacitor/core';
 import { safeSetItem, safeGetItem } from '../../utils/safeStorage.js';
 import { apiRequest } from '../../services/api.js';
 
@@ -17,6 +18,7 @@ const ProviderWalletPayoutView = ({
   escrowAmount = 8500
 }) => {
   const { user } = useSelector((state) => state.auth);
+  const isApp = Capacitor.isNativePlatform();
 
   const balanceKey = `${storageKeyPrefix}_wallet_balance_v2`;
   const historyKey = `${storageKeyPrefix}_payouts_history_v2`;
@@ -340,7 +342,7 @@ const ProviderWalletPayoutView = ({
       </div>
 
       {/* 2. Primary Financial KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className={isApp ? 'grid grid-cols-1 gap-3 [&>div]:min-h-0' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5'}>
         
         {/* Available for Payout Card */}
         <div className="bg-gradient-to-br from-[#0F2E23] to-[#1a4a3a] text-white p-4 sm:p-5 rounded-2xl shadow-md relative overflow-hidden flex flex-col justify-between min-h-[170px]">
@@ -450,7 +452,14 @@ const ProviderWalletPayoutView = ({
                 <ShieldCheck size={11} /> Verified for Payouts
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-mono mt-0.5">
+            {isApp && (
+                          <div className="mt-1.5 space-y-1 text-xs font-mono text-slate-500">
+                            <p>A/C: <span className="font-bold text-slate-700">{bankDetails.accountNumberMasked}</span></p>
+                            <p>IFSC: <span className="font-bold text-slate-700">{bankDetails.ifsc}</span></p>
+                            <p>Holder: <span className="font-bold text-slate-700">{bankDetails.accountHolder}</span></p>
+                          </div>
+                        )}
+                        <p className={isApp ? 'hidden' : 'text-xs text-slate-500 font-mono mt-0.5'}>
               A/C: <span className="font-bold text-slate-700">{bankDetails.accountNumberMasked}</span> • IFSC: <span className="font-bold text-slate-700">{bankDetails.ifsc}</span> • Holder: <span className="font-bold text-slate-700">{bankDetails.accountHolder}</span>
             </p>
           </div>
@@ -466,7 +475,7 @@ const ProviderWalletPayoutView = ({
       </div>
 
       {/* 4. Sub-Navigation Tabs: Bookings vs Payouts */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+      <div className={isApp ? 'grid grid-cols-2 gap-2 border-b border-slate-200 pb-2' : 'flex items-center gap-2 border-b border-slate-200 pb-2'}>
         <button
           type="button"
           onClick={() => setActiveSubTab('bookings')}
@@ -492,8 +501,53 @@ const ProviderWalletPayoutView = ({
         </button>
       </div>
 
-      {/* 5. TAB 1: Verified Paid Bookings & Earnings Breakdown Table */}
-      {activeSubTab === 'bookings' && (
+      {/* 5. TAB 1 (APP): Verified Paid Bookings as cards */}
+      {activeSubTab === 'bookings' && isApp && (
+        <div className="space-y-3">
+          {bookingsList.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-400">
+              <FileText size={28} className="mx-auto mb-2 text-slate-300" />
+              <p className="font-bold text-sm text-slate-500">No verified bookings yet</p>
+              <p className="text-[11px] mt-1">When pet parents book and pay online, earnings will appear here.</p>
+            </div>
+          ) : (
+            bookingsList.map((item) => (
+              <div key={item.bookingId} className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-[#0F2E23]">{item.serviceName}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{item.customerName} · {item.bookingDate}</p>
+                    <p className="font-mono text-[10px] text-slate-400 truncate">{item.bookingId}</p>
+                  </div>
+                  <span className="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-200">
+                    {item.settlementStatus}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl py-2.5">
+                  <div>
+                    <p className="text-[9px] uppercase font-bold text-slate-400">Price</p>
+                    <p className="text-xs font-black text-slate-800">₹{Number(item.servicePrice || 0).toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] uppercase font-bold text-slate-400">Josh fee</p>
+                    <p className="text-xs font-bold text-slate-500">-₹{Number(item.platformCommission || 0).toLocaleString('en-IN')}</p>
+                  </div>
+                  <div>
+                    <p className="text-[9px] uppercase font-bold text-slate-400">You get</p>
+                    <p className="text-xs font-black text-emerald-800">₹{Number(item.netEarnings || 0).toLocaleString('en-IN')}</p>
+                  </div>
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  {item.paymentStatus} · {item.bookingStatus}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* 5. TAB 1 (WEBSITE): Verified Paid Bookings & Earnings Breakdown Table */}
+      {activeSubTab === 'bookings' && !isApp && (
         <div className="space-y-4">
           <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
@@ -564,8 +618,52 @@ const ProviderWalletPayoutView = ({
         </div>
       )}
 
-      {/* 6. TAB 2: Payout Withdrawal Requests History */}
-      {activeSubTab === 'payouts' && (
+      {/* 6. TAB 2 (APP): Payout Withdrawal Requests as cards */}
+      {activeSubTab === 'payouts' && isApp && (
+        <div className="space-y-3">
+          {payoutsHistory.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-400">
+              <Landmark size={28} className="mx-auto mb-2 text-slate-300" />
+              <p className="font-bold text-sm text-slate-500">No payout requests yet</p>
+              <p className="text-[11px] mt-1">Use the payout buttons above to withdraw cleared earnings.</p>
+            </div>
+          ) : (
+            payoutsHistory.map((po) => (
+              <div key={po.id} className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs font-bold text-slate-800 truncate">{po.id}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {po.requestedAt ? new Date(po.requestedAt).toLocaleDateString('en-IN') : 'Recent'}
+                    </p>
+                  </div>
+                  <span className={`shrink-0 px-2 py-0.5 rounded-md text-[10px] font-black uppercase ${
+                    po.status === 'Paid' ? 'bg-emerald-100 text-emerald-800'
+                    : po.status === 'Approved' ? 'bg-blue-100 text-blue-800'
+                    : po.status === 'Rejected' || po.status === 'Failed' ? 'bg-red-100 text-red-800'
+                    : 'bg-amber-100 text-amber-800'
+                  }`}>
+                    {po.status}
+                  </span>
+                </div>
+                <div className="flex items-end justify-between gap-2">
+                  <p className="text-lg font-black text-[#0F2E23]">₹{Number(po.amount || 0).toLocaleString('en-IN')}</p>
+                  <p className="text-[11px] text-slate-600 text-right truncate min-w-0">
+                    {po.payoutMethod === 'UPI' || po.upiId
+                      ? (po.upiId || po.bankDetails?.upiId || 'UPI')
+                      : `${po.bankDetails?.bankName || 'Bank'} ${po.bankDetails?.accountNumberMasked || ''}`}
+                  </p>
+                </div>
+                <p className="text-[10px] text-slate-400 font-mono">UTR: {po.transferReference || 'Pending'}</p>
+                {po.adminNotes && <p className="text-[11px] text-slate-500 italic">{po.adminNotes}</p>}
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* 6. TAB 2 (WEBSITE): Payout Withdrawal Requests History Table */}
+      {activeSubTab === 'payouts' && !isApp && (
         <div className="space-y-4">
           <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
@@ -774,10 +872,17 @@ const ProviderWalletPayoutView = ({
                     </button>
                   </div>
                   {bankDetails && bankDetails.isVerified ? (
-                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+                    <div className={isApp ? 'p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col-reverse items-start gap-2' : 'p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center'}>
                       <div>
                         <span className="font-bold text-slate-800 block">{bankDetails.bankName}</span>
-                        <span className="text-slate-500 font-mono text-[11px]">{bankDetails.accountNumberMasked} (IFSC: {bankDetails.ifsc})</span>
+                        {isApp ? (
+                                                  <>
+                                                    <span className="text-slate-500 font-mono text-[11px] block">A/C: {bankDetails.accountNumberMasked}</span>
+                                                    <span className="text-slate-500 font-mono text-[11px] block">IFSC: {bankDetails.ifsc}</span>
+                                                  </>
+                                                ) : (
+                                                  <span className="text-slate-500 font-mono text-[11px]">{bankDetails.accountNumberMasked} (IFSC: {bankDetails.ifsc})</span>
+                                                )}
                         <span className="text-[10px] text-slate-400 block">Holder: {bankDetails.accountHolder}</span>
                       </div>
                       <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-black">

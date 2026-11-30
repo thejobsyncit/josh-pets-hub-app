@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { Star, StarHalf, MessageSquare, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Capacitor } from '@capacitor/core';
 import { safeSetItem, safeGetItem } from '../../utils/safeStorage.js';
 
 // Category-tailored realistic reviews catalog
@@ -435,6 +436,7 @@ const ProviderReviewsView = ({
   defaultReviews = null
 }) => {
   const { user } = useSelector(state => state.auth);
+  const isApp = Capacitor.isNativePlatform();
 
   const storageKey = `joshpetshub_${storageKeyPrefix}_reviews_v2`;
 
@@ -523,7 +525,7 @@ const ProviderReviewsView = ({
   return (
     <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-6 gap-4">
+      <div className={isApp ? 'hidden' : 'flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-6 gap-4'}>
         <div>
           <h2 className="text-xl font-black text-[#0F2E23]">{title}</h2>
           <p className="text-sm text-slate-500 font-medium mt-1">{subtitle}</p>
@@ -576,8 +578,8 @@ const ProviderReviewsView = ({
         </h3>
 
         {reviews.map((rev) => (
-          <div key={rev.id} className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
+          <div key={rev.id} className={isApp ? 'bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3' : 'bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4'}>
+            <div className={isApp ? 'flex flex-col gap-2' : 'flex items-center justify-between'}>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">
                   {rev.avatarInitial || (rev.name ? rev.name.substring(0, 2).toUpperCase() : 'CU')}

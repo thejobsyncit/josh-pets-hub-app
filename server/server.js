@@ -64,8 +64,6 @@ app.use(helmet({
 }));
 
 // CORS setup
-const rawClientUrl = process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/+$/, '') : null;
-
 const allowedOrigins = [
   rawClientUrl,
   'https://www.joshpetshub.com',
@@ -73,9 +71,11 @@ const allowedOrigins = [
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
   'http://localhost:5173',
   'http://localhost:5174',
-  'http://localhost:5175'
+  'http://localhost:5175',
+  'https://localhost',        // Capacitor Android (default)
+  'http://localhost',         // Capacitor Android (http scheme)
+  'capacitor://localhost'     // Capacitor iOS
 ].filter(Boolean);
-
 const corsOptions = {
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
@@ -188,4 +188,4 @@ process.on('unhandledRejection', (err) => {
   server.close(() => process.exit(1));
 });
 
-export default app;
+export default app;

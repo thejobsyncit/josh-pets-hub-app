@@ -5,10 +5,11 @@ import { updateProfile, logout } from '../../../store/slices/authSlice.js';
 import {
   PawPrint, Calendar, Star, TrendingUp, IndianRupee, Clock, MapPin, 
   MessageSquare, Plus, Search, ChevronRight, Phone, ShieldCheck, Mail, Heart, Settings,
-  Tag, ShoppingBag, Store, AlertCircle, LayoutDashboard, LogOut, CheckCircle, X, Send, CreditCard, Loader2, Edit3, Check
+  Tag, ShoppingBag, Store, AlertCircle, LayoutDashboard, LogOut, CheckCircle, X, Send, CreditCard, Loader2, Edit3, Check, Menu
 } from 'lucide-react';
 import { apiRequest } from '../../../services/api.js';
 import toast from 'react-hot-toast';
+import { Capacitor } from '@capacitor/core';
 import { PET_BREEDS_BY_CATEGORY } from '../../../data/petBreedsData.js';
 import { DEFAULT_CLASSIFIEDS } from '../../../data/classifiedsData.js';
 
@@ -18,6 +19,7 @@ import { safeSetItem, safeGetItem } from '../../../utils/safeStorage.js';
 import ProviderProfileSection from '../../../components/dashboards/ProviderProfileSection.jsx';
 import ProviderWalletPayoutView from '../../../components/dashboards/ProviderWalletPayoutView.jsx';
 import ProviderReviewsView from '../../../components/dashboards/ProviderReviewsView.jsx';
+import AppSellerHome from '../../../components/dashboards/AppSellerHome.jsx';
 
 const PetSellerDashboard = ({ 
   currentProvider, 
@@ -29,8 +31,10 @@ const PetSellerDashboard = ({
   isVerified: propIsVerified
 }) => {
   const navigate = useNavigate();
+  const isApp = Capacitor.isNativePlatform();
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTabParam = searchParams.get('tab') || safeGetItem('sellerDashboardTab') || 'profile';
+  const activeTabParam = searchParams.get('tab') || (isApp ? 'home' : (safeGetItem('sellerDashboardTab') || 'profile'));
   const [activeTab, setActiveTab] = useState(activeTabParam);
 
   const { user } = useSelector(state => state.auth);
@@ -282,6 +286,7 @@ const PetSellerDashboard = ({
   }, [activeTabParam]);
 
   const handleTabChange = (tabName) => {
+      setDrawerOpen(false);
     setActiveTab(tabName);
     setSearchParams({ tab: tabName });
     safeSetItem('sellerDashboardTab', tabName);
@@ -643,7 +648,8 @@ const PetSellerDashboard = ({
         LEFT SIDEBAR: NAVIGATION & PROFILE
         ========================================================
       */}
-      <aside className="w-full lg:w-72 shrink-0 bg-white border-r border-slate-200 relative lg:sticky top-0 lg:top-[104px] h-auto lg:h-[calc(100vh-104px)] flex flex-col justify-between overflow-y-auto z-10 shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
+      {!isApp && (
+                  <aside className={isApp ? 'hidden' : 'w-full lg:w-72 shrink-0 bg-white border-r border-slate-200 relative lg:sticky top-0 lg:top-[104px] h-auto lg:h-[calc(100vh-104px)] flex flex-col justify-between overflow-y-auto z-10 shadow-[4px_0_24px_rgba(0,0,0,0.02)]'}>
         <div className="p-6 pt-6 lg:pt-12 space-y-8">
           
           {/* Profile Widget */}
@@ -725,18 +731,108 @@ const PetSellerDashboard = ({
           </button>
         </div>
       </aside>
+            )}
 
       {/* 
         ========================================================
         RIGHT MAIN CONTENT
         ========================================================
       */}
-      <main className="flex-1 min-w-0 px-6 lg:px-8 pt-12 pb-10 overflow-x-hidden">
+      {isApp && (
+              <>
+                {!activeChatContact && (
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(true)}
+                    className="fixed left-4 z-40 h-12 px-4 rounded-full bg-[#0F2E23] text-white shadow-lg flex items-center gap-2 text-xs font-black uppercase tracking-wider"
+                    style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
+                  >
+                    <Menu size={18} /> Menu
+                  </button>
+                )}
+                {activeTab === 'inventory' && !activeChatContact && (
+                  <button
+                    type="button"
+                    onClick={handleAddNew}
+                    aria-label="Post new pet listing"
+                    className="fixed right-4 z-40 w-14 h-14 rounded-full bg-[#ffd000] text-[#0F2E23] shadow-lg flex items-center justify-center"
+                    style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
+                  >
+                    <Plus size={26} />
+                  </button>
+                )}
+                {drawerOpen && (
+                  <div className="fixed inset-0 z-[80]">
+                    <div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} />
+                    <div className="absolute left-0 top-0 bottom-0 w-[82%] max-w-xs bg-white shadow-2xl flex flex-col pt-8">
+                      <div className="px-5 pb-4 border-b border-slate-100 text-center relative">
+                        <button
+                          type="button"
+                          onClick={() => setDrawerOpen(false)}
+                          aria-label="Close menu"
+                          className="absolute right-3 top-0 p-2 text-slate-400"
+                        >
+                          <X size={20} />
+                        </button>
+                        <h2 className="text-lg font-black text-[#0F2E23] leading-tight pt-2 px-6">
+                          {profileName || displayName}
+                        </h2>
+                        <span className="inline-flex mt-2 bg-[#ffd000]/10 text-[#0F2E23] border border-[#ffd000]/30 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest items-center gap-1">
+                          <ShieldCheck size={12} className="text-amber-500" /> Elite Seller
+                        </span>
+                      </div>
+                      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+                        {navItems.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleTabChange(item.id)}
+                            className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl ${
+                              activeTab === item.id ? 'bg-[#0F2E23] text-white' : 'text-slate-600'
+                            }`}
+                          >
+                            <span className="flex items-center gap-3">
+                              <item.icon size={18} className={activeTab === item.id ? 'text-amber-400' : 'text-slate-400'} />
+                              <span className="font-bold text-sm">{item.label}</span>
+                            </span>
+                            {item.count !== undefined && (
+                              <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeTab === item.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                                {item.count}
+                              </span>
+                            )}
+                          </button>
+                        ))}
+                      </nav>
+                      <div className="p-4 border-t border-slate-100" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            dispatch(logout());
+                            toast.success('Logged out successfully');
+                            navigate('/');
+                          }}
+                          className="w-full bg-white border border-rose-200 text-rose-600 text-xs font-black uppercase tracking-widest rounded-xl px-4 py-3 flex items-center justify-center gap-2"
+                        >
+                          <LogOut size={16} /> Logout
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+                  <main className={isApp ? 'flex-1 min-w-0 px-3 pt-3 pb-10 overflow-x-hidden' : 'flex-1 min-w-0 px-6 lg:px-8 pt-12 pb-10 overflow-x-hidden'}>
+              {isApp && (
+                <h1 className="text-lg font-black text-[#0F2E23] mb-3">
+                  {navItems.find((n) => n.id === activeTab)?.label || 'Seller Dashboard'}
+                </h1>
+              )}
         
         {/* Header Area */}
-        {activeTab !== 'profile' ? (
+                {activeTab !== 'profile' && !isApp ? (
           <>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div className={isApp ? 'hidden' : 'flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8'}>
               <div>
                 <h1 className="text-3xl font-sans font-black text-[#0F2E23] tracking-tight">
                   Seller Dashboard
@@ -773,7 +869,23 @@ const PetSellerDashboard = ({
               CUSTOM SELLER KPI METRICS
               ========================================================
             */}
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 mb-10">
+            {isApp && (activeTab === 'inventory' || activeTab === 'orders') && (
+                          <div className="flex gap-2.5 overflow-x-auto pb-2 mb-3 -mx-3 px-3 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
+                            {[
+                              { label: 'Listed', value: stats.totalListings, cls: 'text-[#0F2E23]' },
+                              { label: 'In stock', value: stats.availableStock, cls: 'text-emerald-600' },
+                              { label: 'Sold out', value: stats.soldOutCount, cls: 'text-rose-600' },
+                              { label: 'Sales', value: `₹${stats.revenue.toLocaleString('en-IN')}`, cls: 'text-amber-600' },
+                              { label: 'Discounts', value: `₹${stats.discounts.toLocaleString('en-IN')}`, cls: 'text-sky-600' },
+                            ].map((s) => (
+                              <div key={s.label} className="shrink-0 min-w-[96px] bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-sm">
+                                <div className={`text-lg font-black leading-tight ${s.cls}`}>{s.value}</div>
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-0.5">{s.label}</div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        <div className={isApp ? 'hidden' : 'grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 mb-10'}>
           
           <div className="bg-white border border-slate-200 p-5 rounded-2xl hover:border-[#0F2E23]/30 transition duration-300 shadow-sm hover:shadow-md group">
             <div className="flex justify-between items-center mb-4">
@@ -848,8 +960,30 @@ const PetSellerDashboard = ({
           TAB CONTENT
           ========================================================
         */}
-        <div className="bg-white rounded-3xl p-8 lg:p-4 lg:p-10 border border-slate-200 min-h-[500px] shadow-sm">
-            
+        <div className={isApp ? (['inventory', 'orders', 'inquiries'].includes(activeTab) ? 'bg-white rounded-2xl p-3 border border-slate-200 min-h-[300px] shadow-sm' : 'min-h-[300px]') : 'bg-white rounded-3xl p-8 lg:p-4 lg:p-10 border border-slate-200 min-h-[500px] shadow-sm'}>
+                        {isApp && activeTab === 'home' && (
+                          <AppSellerHome
+                            name={displayName}
+                            avatar={user?.avatar || user?.profilePicture || profileAvatar || ''}
+                            isVerified={isVerified}
+                            subscription={subscription}
+                            pets={activePets.length}
+                            sold={stats.totalOrders}
+                            earnings={stats.revenue}
+                            onOpenTab={handleTabChange}
+                            onPost={handleAddNew}
+                            onPlan={onOpenPlanDetails}
+                          />
+                        )}
+                        {isApp && activeTab !== 'home' && (
+                          <button
+                            type="button"
+                            onClick={() => handleTabChange('home')}
+                            className="mb-3 flex items-center gap-1.5 text-sm font-bold text-[#0F2E23]"
+                          >
+                            <span aria-hidden="true">←</span> Seller home
+                          </button>
+                        )}
             {activeTab === 'inventory' && (
               <div className="space-y-8 animate-in fade-in zoom-in-95 duration-300">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -885,9 +1019,50 @@ const PetSellerDashboard = ({
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
+                <div className={isApp ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8'}>
                   {myPets.map(pet => {
                     const isSold = pet.status === 'Sold Out' || pet.quantity === 0;
+                                        if (isApp) {
+                                          return (
+                                            <div key={pet._id} className={`flex gap-3 bg-white border rounded-2xl p-2.5 shadow-sm ${isSold ? 'border-rose-200 opacity-80' : 'border-slate-200'}`}>
+                                              <div className="relative w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-slate-100">
+                                                <img
+                                                  src={pet.images?.[0] || 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=800&auto=format&fit=crop'}
+                                                  alt={pet.title}
+                                                  className={`w-full h-full object-cover ${isSold ? 'grayscale' : ''}`}
+                                                />
+                                                <span className={`absolute bottom-1 left-1 text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${isSold ? 'bg-rose-600 text-white' : 'bg-emerald-500 text-white'}`}>
+                                                  {isSold ? 'Sold out' : `${pet.quantity} in stock`}
+                                                </span>
+                                              </div>
+                                              <div className="min-w-0 flex-1 flex flex-col">
+                                                <h3 className="text-sm font-black text-[#0F2E23] leading-snug line-clamp-2">{pet.title}</h3>
+                                                <p className="text-[11px] font-semibold text-slate-500 capitalize truncate mt-0.5">{pet.petType} · {pet.breed} · {pet.age}</p>
+                                                <div className="mt-auto flex flex-col gap-1.5 pt-1.5">
+                                                  <div className="min-w-0">
+                                                    {pet.originalPrice && pet.originalPrice > pet.price && (
+                                                      <span className="block text-[10px] text-slate-400 line-through font-bold">₹{pet.originalPrice.toLocaleString('en-IN')}</span>
+                                                    )}
+                                                    <span className="text-base font-black text-[#0F2E23]">₹{pet.price?.toLocaleString('en-IN') || 0}</span>
+                                                  </div>
+                                                  <div className="flex flex-wrap gap-1.5">
+                                                    <button onClick={() => handleTabChange('inquiries')} aria-label="Buyer leads" className="w-9 h-9 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 flex items-center justify-center">
+                                                      <MessageSquare size={15} />
+                                                    </button>
+                                                    {!isSold && (
+                                                      <button onClick={() => handleSellOne(pet._id)} className="h-9 px-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-[11px] font-black uppercase">
+                                                        Sell 1
+                                                      </button>
+                                                    )}
+                                                    <button onClick={isSold ? undefined : () => handleEditListing(pet)} disabled={isSold} aria-label="Edit listing" className="w-9 h-9 rounded-xl border border-[#0F2E23] text-[#0F2E23] bg-white flex items-center justify-center disabled:opacity-40">
+                                                      <Settings size={15} />
+                                                    </button>
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          );
+                                        }
                     return (
                       <div key={pet._id} className={`group bg-white border ${isSold ? 'border-rose-200' : 'border-slate-200'} rounded-2xl overflow-hidden hover:border-[#0F2E23]/30 transition duration-300 flex flex-col shadow-sm hover:shadow-lg ${isSold ? 'opacity-80' : ''}`}>
                         <div className="relative h-64 overflow-hidden bg-slate-100">
@@ -986,7 +1161,30 @@ const PetSellerDashboard = ({
                  </div>
               ) : (
                 <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                  <table className="w-full text-left text-sm text-slate-600">
+                  {isApp && (
+                                      <div className="divide-y divide-slate-100">
+                                        {petsWithSales.map((pet) => (
+                                          <div key={pet._id} className="flex items-center gap-3 p-3">
+                                            <img
+                                              src={pet.images?.[0] || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=800&auto=format&fit=crop'}
+                                              alt={pet.title}
+                                              className="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0"
+                                            />
+                                            <div className="min-w-0 flex-1">
+                                              <p className="text-sm font-black text-[#0F2E23] line-clamp-1">{pet.title}</p>
+                                              <p className="text-[11px] text-slate-500 capitalize truncate">
+                                                {pet.petType} · {pet.breed}{pet.soldCount > 0 ? ` · x${pet.soldCount}` : ''}
+                                              </p>
+                                            </div>
+                                            <div className="text-right shrink-0">
+                                              <p className="text-sm font-black text-[#0F2E23]">₹{pet.price?.toLocaleString('en-IN')}</p>
+                                              <span className="text-[9px] font-black uppercase text-emerald-700 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-full">Delivered</span>
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )}
+                                    <table className={isApp ? 'hidden' : 'w-full text-left text-sm text-slate-600'}>
                     <thead className="bg-slate-50 text-slate-500 text-[10px] uppercase font-black tracking-widest border-b border-slate-200">
                       <tr>
                         <th className="px-6 py-4">Pet Details</th>
@@ -1155,7 +1353,7 @@ const PetSellerDashboard = ({
 
 
           {activeTab === 'reviews' && (
-          <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xs">
+          <div className={isApp ? '' : 'bg-white rounded-3xl p-8 border border-slate-200 shadow-xs'}>
             <ProviderReviewsView
               serviceCategory="Pet Seller"
               title="Customer Reviews"
