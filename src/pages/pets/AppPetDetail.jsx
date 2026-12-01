@@ -262,7 +262,7 @@ const AppPetDetail = ({
       {/* Sticky action bar */}
       <div
         className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-3 pt-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 10px)' }}
+        style={{ paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 10px)' }}
       >
         {isSoldOut ? (
           <div className="h-11 rounded-xl bg-slate-100 text-slate-500 text-sm font-bold flex items-center justify-center">

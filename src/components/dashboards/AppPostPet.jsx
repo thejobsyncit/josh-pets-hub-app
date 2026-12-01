@@ -100,7 +100,7 @@ const AppPostPet = ({
       {/* Header */}
       <div
         className="bg-[#0F2E23] px-4 pb-4 shrink-0"
-        style={{ paddingTop: 'calc(env(safe-area-inset-top) + 12px)' }}
+        style={{ paddingTop: 'calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 12px)' }}
       >
         <div className="flex items-center justify-between">
           <div>
@@ -312,7 +312,7 @@ const AppPostPet = ({
       {/* Footer */}
       <div
         className="bg-white border-t border-slate-200 px-4 pt-3 shrink-0"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}
+        style={{ paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 12px)' }}
       >
         {!valid[step] && <p className="text-xs text-amber-700 mb-2">{hints[step]}</p>}
         <div className="flex gap-3">

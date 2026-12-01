@@ -458,8 +458,7 @@ const Navbar = () => {
 
         {/* Sticky Premium Main Navigation */}
         <nav
-          className={`w-full bg-primary text-white transition-all duration-300 ${isScrolled ? 'py-3 shadow-lg' : 'py-4'
-            }`}
+                  style={isApp ? { backgroundColor: '#1D3B2E', paddingTop: 'calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 8px)' } : undefined}
         >
           <div className="max-w-7xl mx-auto px-2.5 sm:px-4 md:px-8 flex justify-between items-center gap-1.5 sm:gap-4">
 
@@ -852,7 +851,8 @@ const Navbar = () => {
         <div className="fixed inset-0 z-50 flex">
           <div onClick={() => setIsMobileMenuOpen(false)} className="fixed inset-0 bg-primary/40 backdrop-blur-sm"></div>
 
-          <div className="relative w-[85%] max-w-sm bg-primary text-white shadow-2xl flex flex-col justify-between p-6 overflow-y-auto">
+          <div className="relative w-[85%] max-w-sm bg-primary text-white shadow-2xl flex flex-col justify-between p-6 overflow-y-auto"
+                           style={{ paddingTop: 'calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 24px)', paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 24px)' }}>
             <div>
               <div className="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
                 <div className="flex items-center font-extrabold tracking-tight text-xl">

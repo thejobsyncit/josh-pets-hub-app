@@ -49,7 +49,7 @@ const MainLayout = () => {
    return (
      <div
        className="min-h-screen flex flex-col bg-secondary"
-       style={isApp ? { paddingTop: 'env(safe-area-inset-top)' } : undefined}
+              style={isApp ? { paddingBottom: 'var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))' } : undefined}
      >
        <Navbar />
       {/* Main Outlet page Content */}

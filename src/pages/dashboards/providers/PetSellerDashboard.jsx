@@ -748,7 +748,7 @@ const PetSellerDashboard = ({
                     type="button"
                     onClick={() => setDrawerOpen(true)}
                     className="fixed left-4 z-40 h-12 px-4 rounded-full bg-[#0F2E23] text-white shadow-lg flex items-center gap-2 text-xs font-black uppercase tracking-wider"
-                    style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
+                    style={{ bottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px)' }}
                   >
                     <Menu size={18} /> Menu
                   </button>
@@ -759,7 +759,7 @@ const PetSellerDashboard = ({
                     onClick={handleAddNew}
                     aria-label="Post new pet listing"
                     className="fixed right-4 z-40 w-14 h-14 rounded-full bg-[#ffd000] text-[#0F2E23] shadow-lg flex items-center justify-center"
-                    style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
+                    style={{ bottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px)' }}
                   >
                     <Plus size={26} />
                   </button>
@@ -806,7 +806,7 @@ const PetSellerDashboard = ({
                           </button>
                         ))}
                       </nav>
-                      <div className="p-4 border-t border-slate-100" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}>
+                      <div className="p-4 border-t border-slate-100" style={{ paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px)' }}>
                         <button
                           type="button"
                           onClick={() => {

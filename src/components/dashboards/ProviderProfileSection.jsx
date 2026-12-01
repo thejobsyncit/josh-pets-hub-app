@@ -864,7 +864,7 @@ export default function ProviderProfileSection({
           {/* Submit Button */}
                     <div
                       className={isApp ? 'fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-4 pt-3 [&>button]:w-full [&>button]:justify-center' : 'flex justify-end pt-3 border-t border-slate-100'}
-                      style={isApp ? { paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' } : undefined}
+                      style={isApp ? { paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 12px)' } : undefined}
                     >
             <button
               type="submit"
