@@ -11,6 +11,7 @@ import { isServicePathLockedForUser } from '../ui/ServiceAccessLock.jsx';
 import toast from 'react-hot-toast';
 import LogoutConfirmModal from '../ui/LogoutConfirmModal.jsx';
 import { apiRequest } from '../../services/api.js';
+import AppDrawerAccount from './AppDrawerAccount.jsx';
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -932,6 +933,14 @@ const Navbar = () => {
                )}
            </div>
 
+              {isApp && isAuthenticated && user?.role !== 'SERVICE_PROVIDER' && (
+                <AppDrawerAccount
+                  user={user}
+                  onClose={() => setIsMobileMenuOpen(false)}
+                  onLogout={handleLogoutClick}
+                />
+              )}
+
               {/* Mobile links list */}
               <div className="space-y-1 text-xs font-semibold uppercase tracking-wider">
                 <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="block py-3 hover:text-accent-light border-b border-white/5">Home</Link>
@@ -1049,7 +1058,7 @@ const Navbar = () => {
             </div>
 
             {/* Mobile Footer Auth */}
-            <div className="pt-6 border-t border-white/10">
+            <div className={`pt-6 border-t border-white/10 ${isApp && isAuthenticated && user?.role !== 'SERVICE_PROVIDER' ? 'hidden' : ''}`}>
               {isAuthenticated ? (
                 <div className="space-y-3">
                   <p className="text-xs font-bold text-accent-light flex items-center gap-1.5"><User size={14} /> {user?.name}</p>

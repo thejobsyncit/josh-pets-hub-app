@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Capacitor } from '@capacitor/core';
+import AppProfileForm from './AppProfileForm.jsx';
 import { INDIAN_STATES_DISTRICTS } from '../../data/indiaLocations.js';
 import { apiRequest } from '../../services/api.js';
 import { fetchProfile, fetchSubscriptionStatus, completeProviderProfile, updateProfile, sanitizeUserForStorage, safeSetItem } from '../../store/slices/authSlice.js';
@@ -153,6 +154,7 @@ export default function ProviderProfileSection({
   const isTransport = catLower.includes('transport') || catLower.includes('transit');
   const isTraining = catLower.includes('train');
   const isAdoption = catLower.includes('adopt');
+    const useAppForm = isApp && !isVet && !isGrooming && !isHostel && !isBreeding && !isTransport && !isTraining && !isAdoption;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -429,7 +431,22 @@ export default function ProviderProfileSection({
         2. VERIFIED PROVIDER PROFILE & EDIT FORM
         ========================================================
       */}
-      <div className={isApp ? 'order-1 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-5' : 'bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6'}>
+
+        {useAppForm && (
+                <AppProfileForm
+                  formData={formData}
+                  errors={errors}
+                  saving={saving}
+                  onChange={handleChange}
+                  onStateChange={handleStateChange}
+                  onAvatar={handleAvatarUpload}
+                  onSubmit={handleSubmit}
+                  states={indianStates}
+                  districts={availableDistricts}
+                  proofOptions={GOVT_PROOF_OPTIONS}
+                />
+              )}
+          <div className={useAppForm ? 'hidden' : (isApp ? 'order-1 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-5' : 'bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6')}>
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-5">
           <div>
             <h3 className="font-serif font-black text-xl text-slate-900 flex items-center gap-2">

@@ -3,6 +3,12 @@
   "appName": "Josh Pets Hub",
   "webDir": "dist",
   "plugins": {
-    "CapacitorHttp": { "enabled": true }
+    "CapacitorHttp": { "enabled": true },
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#EEDC75",
+      "showSpinner": false
+    }
   }
 }

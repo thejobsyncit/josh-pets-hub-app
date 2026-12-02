@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom';
 import {
@@ -59,6 +60,8 @@ export const isTransportBooking = (b) => {
 };
 
 const AccountDashboard = () => {
+  const isApp = Capacitor.isNativePlatform();
+  const [showPasswordFields, setShowPasswordFields] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -1343,10 +1346,18 @@ const AccountDashboard = () => {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-8 py-10">
+    <div className={isApp ? 'jph-acct max-w-7xl mx-auto px-3 py-3' : 'max-w-7xl mx-auto px-4 md:px-8 py-10'}>
+      {isApp && (
+        <style>{`
+          .jph-acct input:not([type="checkbox"]):not([type="radio"]),
+          .jph-acct select,
+          .jph-acct textarea { font-size: 16px; min-height: 46px; border-radius: 12px; }
+          .jph-acct textarea { min-height: 84px; }
+        `}</style>
+      )}
       
       {/* Overview Dashboard Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-beige pb-6 mb-8">
+      <div className={`${isApp ? 'hidden' : 'flex flex-col sm:flex-row sm:items-center sm:justify-between'} gap-4 border-b border-beige pb-6 mb-8`}>
         <div>
           <h1 className="font-serif text-2xl md:text-3xl text-primary font-medium flex flex-wrap items-center gap-2.5">
             <span>Welcome Back, {user.name}</span>
@@ -1374,7 +1385,7 @@ const AccountDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         {/* Navigation Sidebar (Left 3 Columns) */}
-        <aside className="lg:col-span-3 bg-white border border-beige p-6 space-y-2 shadow-sm rounded-xl">
+        <aside className={`${isApp ? 'hidden' : ''} lg:col-span-3 bg-white border border-beige p-6 space-y-2 shadow-sm rounded-xl`}>
           {[
             { id: 'profile', label: 'Profile Details', icon: <User size={16} /> },
             { id: 'bookings', label: 'Service Bookings', icon: <Calendar size={16} /> },
@@ -1587,7 +1598,7 @@ const AccountDashboard = () => {
                         <div className="grid grid-cols-2 sm:flex sm:flex-wrap justify-between items-center bg-secondary p-3 border-b border-beige gap-2.5 rounded-lg">
                           <div>
                             <p className="text-gray-400 font-medium">ORDER ID</p>
-                            <p className="font-bold text-primary font-mono">{orderId}</p>
+                            <p className="font-bold text-primary font-mono break-all">{isApp ? `#${String(orderId).slice(-8).toUpperCase()}` : orderId}</p>
                           </div>
                           <div>
                             <p className="text-gray-400 font-medium">DATE PLACED</p>
@@ -2458,6 +2469,19 @@ const AccountDashboard = () => {
              ========================================================================= */}
           {activeTab === 'profile' && (
             <div id="section-profile" className="space-y-6 scroll-mt-24">
+              {isApp && (
+                <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-[#0F2E23] text-white border border-[#D4AF37]/40 shadow-sm">
+                  <div className="w-14 h-14 rounded-full bg-[#D4AF37] text-[#0F2E23] flex items-center justify-center font-black text-xl uppercase shrink-0">
+                    {user.name ? user.name.charAt(0) : 'U'}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-serif text-lg font-bold truncate">{user.name}</p>
+                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest bg-[#D4AF37]/20 text-[#E8CD69] border border-[#D4AF37]/40">
+                      {isVipMember ? 'VIP Passholder' : isStandardMember ? 'Standard Passholder' : 'Pet Parent'}
+                    </span>
+                  </div>
+                </div>
+              )}
               <h2 className="font-serif text-lg font-bold text-primary border-b border-beige pb-2">
                 Profile Details
               </h2>
@@ -2625,7 +2649,17 @@ const AccountDashboard = () => {
                 </div>
 
                 {/* Password Change Section */}
-                <div className="pt-4 border-t border-beige/80 space-y-3">
+                {isApp && (
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswordFields(!showPasswordFields)}
+                    className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl border border-beige bg-white text-xs font-bold uppercase tracking-wider text-primary cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2"><KeyRound size={16} /> Change Password</span>
+                    <ChevronRight size={16} className={`transition-transform ${showPasswordFields ? 'rotate-90' : ''}`} />
+                  </button>
+                )}
+                <div className={`pt-4 border-t border-beige/80 space-y-3 ${isApp && !showPasswordFields ? 'hidden' : ''}`}>
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-primary uppercase tracking-wider">
                       Change Password
@@ -2762,7 +2796,7 @@ const AccountDashboard = () => {
                 <button
                   type="submit"
                   disabled={isUpdatingProfile}
-                  className="btn-premium py-2 text-xs flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className={`btn-premium text-xs flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed ${isApp ? 'w-full py-3.5 rounded-xl' : 'py-2'}`}
                 >
                   {isUpdatingProfile ? (
                     <>

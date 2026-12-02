@@ -14,7 +14,11 @@ import ProviderWalletPayoutView from '../../../components/dashboards/ProviderWal
 import ProviderReviewsView from '../../../components/dashboards/ProviderReviewsView.jsx';
 import { safeSetItem, safeGetItem } from '../../../utils/safeStorage.js';
 import { createProductAsync, removeProductLocally } from '../../../store/slices/productSlice.js';
-import { updateProfile } from '../../../store/slices/authSlice.js';
+import { updateProfile, logout } from '../../../store/slices/authSlice.js';
+import { Capacitor } from '@capacitor/core';
+import AppProductSellerHome from '../../../components/dashboards/AppProductSellerHome.jsx';
+import { AppProductList, AppLowStockList } from '../../../components/dashboards/AppProductList.jsx';
+import AppPostProduct from '../../../components/dashboards/AppPostProduct.jsx';
 
 // Department categories mapping
 const PET_DEPARTMENTS = [
@@ -212,8 +216,13 @@ const ProductSellerDashboard = ({
     currentProvider?.verificationStatus === 'Verified'
   );
 
-  const activeTabParam = searchParams.get('tab') || safeGetItem('productSellerDashboardTab') || 'profile';
+  const isApp = Capacitor.isNativePlatform();
+  const activeTabParam = searchParams.get('tab') || (isApp ? 'home' : (safeGetItem('productSellerDashboardTab') || 'profile'));
   const [activeTab, setActiveTab] = useState(activeTabParam);
+
+  useEffect(() => {
+    if (isApp) setActiveTab(activeTabParam);
+  }, [isApp, activeTabParam]);
 
   const [profileName, setProfileName] = useState(user?.businessName || user?.name || currentProvider?.name || 'Josh Pet Store & Supplies');
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -265,7 +274,7 @@ const ProductSellerDashboard = ({
     } catch {
       // storage unavailable
     }
-    return DEFAULT_SELLER_ITEMS;
+    return Capacitor.isNativePlatform() ? [] : DEFAULT_SELLER_ITEMS;
   });
 
   // Orders state
@@ -279,7 +288,7 @@ const ProductSellerDashboard = ({
     } catch {
       // storage unavailable
     }
-    return SAMPLE_CUSTOMER_ORDERS;
+    return Capacitor.isNativePlatform() ? [] : SAMPLE_CUSTOMER_ORDERS;
   });
 
   // Filter & Search states
@@ -774,7 +783,7 @@ const ProductSellerDashboard = ({
         LEFT SIDEBAR: NAVIGATION & PROFILE
         ========================================================
       */}
-      <aside className="w-full lg:w-72 shrink-0 bg-white border-r border-slate-200 relative lg:sticky top-0 lg:top-[104px] h-auto lg:h-[calc(100vh-104px)] flex flex-col justify-between overflow-y-auto z-10 shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
+      <aside style={isApp ? { display: 'none' } : undefined} className="w-full lg:w-72 shrink-0 bg-white border-r border-slate-200 relative lg:sticky top-0 lg:top-[104px] h-auto lg:h-[calc(100vh-104px)] flex flex-col justify-between overflow-y-auto z-10 shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
         <div className="p-6 pt-6 lg:pt-12 space-y-8">
           
           {/* Profile Widget */}
@@ -851,8 +860,22 @@ const ProductSellerDashboard = ({
         RIGHT MAIN CONTENT
         ========================================================
       */}
-      <main className="flex-1 min-w-0 px-6 lg:px-8 pt-12 pb-10 overflow-x-hidden">
-        {activeTab !== 'profile' ? (
+      <main className={isApp ? 'flex-1 min-w-0 px-3 pt-3 pb-24 overflow-x-hidden' : 'flex-1 min-w-0 px-6 lg:px-8 pt-12 pb-10 overflow-x-hidden'}>
+        {isApp && activeTab !== 'home' && (
+          <div className="mb-3">
+            <button
+              type="button"
+              onClick={() => handleTabChange('home')}
+              className="mb-2 flex items-center gap-1.5 text-sm font-bold text-[#0F2E23]"
+            >
+              <span aria-hidden="true">←</span> Seller home
+            </button>
+            <h1 className="text-lg font-black text-[#0F2E23]">
+              {navItems.find((n) => n.id === activeTab)?.label || 'Seller Dashboard'}
+            </h1>
+          </div>
+        )}
+        {activeTab !== 'profile' && !isApp ? (
           <>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
               <div>
@@ -990,6 +1013,27 @@ const ProductSellerDashboard = ({
         {/* =========================================================================
             TAB 0: PROFILE & PLAN
            ========================================================================= */}
+        {isApp && activeTab === 'home' && (
+          <AppProductSellerHome
+            name={profileName || displayName}
+            isVerified={isVerified}
+            subscription={subscription}
+            total={stats.total}
+            inStock={stats.inStock}
+            lowCount={stats.lowStock + stats.outOfStock}
+            sales={stats.totalRevenue}
+            orderCount={orders.length}
+            onOpenTab={handleTabChange}
+            onPost={handleOpenCreateModal}
+            onPlan={onOpenPlanDetails}
+            onLogout={() => {
+              dispatch(logout());
+              toast.success('Logged out successfully');
+              navigate('/');
+            }}
+          />
+        )}
+
         {activeTab === 'profile' && (
           <div className="space-y-4">
             <ProviderProfileSection
@@ -1003,7 +1047,23 @@ const ProductSellerDashboard = ({
         {/* =========================================================================
             TAB 1: PRODUCTS & INVENTORY
            ========================================================================= */}
-        {activeTab === 'products' && (
+        {isApp && activeTab === 'products' && (
+          <AppProductList
+            products={filteredProducts}
+            total={productsList.length}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            stockFilter={stockStatusFilter}
+            setStockFilter={setStockStatusFilter}
+            threshold={lowStockThreshold}
+            onEdit={handleOpenEditModal}
+            onDelete={handleDeleteProduct}
+            onAdjust={handleAdjustStock}
+            onAdd={handleOpenCreateModal}
+          />
+        )}
+
+        {!isApp && activeTab === 'products' && (
           <div className="space-y-4">
             {/* Filters & Actions Bar */}
             <div className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
@@ -1243,7 +1303,20 @@ const ProductSellerDashboard = ({
         {/* =========================================================================
             TAB: LOW STOCK ALERTS & REORDER CENTER
            ========================================================================= */}
-        {activeTab === 'low_stock' && (
+        {isApp && activeTab === 'low_stock' && (
+          <AppLowStockList
+            products={lowStockProducts}
+            threshold={lowStockThreshold}
+            onThreshold={handleUpdateThreshold}
+            onRestock={handleRestockProduct}
+            onBulk={() => handleBulkRestockAll(10)}
+            onEdit={handleOpenEditModal}
+            outCount={stats.outOfStock}
+            lowCount={stats.lowStock}
+          />
+        )}
+
+        {!isApp && activeTab === 'low_stock' && (
           <div className="space-y-6">
             {/* Header Control Card */}
             <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -1595,6 +1668,9 @@ const ProductSellerDashboard = ({
 
             {/* Order cards */}
             <div className="space-y-3">
+              {orders.length === 0 && (
+                <p className="text-center text-sm text-slate-500 py-10">No orders yet. New customer orders will show here.</p>
+              )}
               {orders.map((ord) => (
                 <div key={ord.id} className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs hover:border-slate-300 transition">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -1682,7 +1758,7 @@ const ProductSellerDashboard = ({
                 <span className="text-slate-400 text-[11px] font-bold uppercase tracking-wider block">Gross Store Revenue</span>
                 <h3 className="text-2xl font-sans font-black tracking-tight lining-nums tabular-nums text-slate-900 mt-1">₹{stats.totalRevenue.toLocaleString()}</h3>
                 <p className="text-xs text-emerald-600 font-bold mt-2 flex items-center gap-1">
-                  <TrendingUp size={13} /> +18.4% compared to last month
+                  <TrendingUp size={13} /> Total from your orders
                 </p>
               </div>
 
@@ -1733,7 +1809,7 @@ const ProductSellerDashboard = ({
             TAB 4: WALLET & PAYOUTS
            ========================================================================= */}
         {activeTab === 'reviews' && (
-          <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xs">
+          <div className={isApp ? '' : 'bg-white rounded-3xl p-8 border border-slate-200 shadow-xs'}>
             <ProviderReviewsView
               serviceCategory="Pet Products & Supplies"
               title="Customer Reviews"
@@ -1757,34 +1833,36 @@ const ProductSellerDashboard = ({
       {/* =========================================================================
           MODAL: ADD OR EDIT PRODUCT
          ========================================================================= */}
-      {isProductModalOpen && (
-        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto animate-in fade-in zoom-in-95 duration-150">
-            {/* Modal Header */}
-            <div className="px-5 py-4 bg-[#0F2E23] text-white flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
-                  <Package size={17} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm sm:text-base">
-                    {isEditing ? 'Edit Product Details' : 'Post New Product to Shop'}
-                  </h3>
-                  <p className="text-[11px] text-emerald-200/80">
-                    Item will be immediately displayed on the public Shop page
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsProductModalOpen(false)}
-                className="text-white/70 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
+{isApp && isProductModalOpen && (
+        <AppPostProduct
+          isEditing={isEditing}
+          submitting={submitting}
+          lowStockThreshold={lowStockThreshold}
+          departments={PET_DEPARTMENTS}
+          categoriesMap={DEPARTMENT_CATEGORIES_MAP}
+          brands={COMMON_BRANDS}
+          formName={formName} setFormName={setFormName}
+          formPetType={formPetType} setFormPetType={setFormPetType}
+          formCategory={formCategory} setFormCategory={setFormCategory}
+          formBrand={formBrand} setFormBrand={setFormBrand}
+          formCustomBrand={formCustomBrand} setFormCustomBrand={setFormCustomBrand}
+          formSku={formSku} setFormSku={setFormSku}
+          formPrice={formPrice} setFormPrice={setFormPrice}
+          formDiscountPrice={formDiscountPrice} setFormDiscountPrice={setFormDiscountPrice}
+          formStock={formStock} setFormStock={setFormStock}
+          formImages={formImages} setFormImages={setFormImages}
+          productImageError={productImageError} setProductImageError={setProductImageError}
+          formDescription={formDescription} setFormDescription={setFormDescription}
+          formIsFeatured={formIsFeatured} setFormIsFeatured={setFormIsFeatured}
+          formIsBestSeller={formIsBestSeller} setFormIsBestSeller={setFormIsBestSeller}
+          formRequiresPrescription={formRequiresPrescription} setFormRequiresPrescription={setFormRequiresPrescription}
+          onClose={() => setIsProductModalOpen(false)}
+          onSubmit={handleSubmitProduct}
+        />
+      )}
 
             {/* Modal Scrollable Form Body */}
-            <form onSubmit={handleSubmitProduct} className="p-5 overflow-y-auto space-y-4 text-xs">
+            <form onSubmit={handleSubmitProduct} className="p-5 overflow-y-auto space-y-4 text-xs" style={isApp ? { paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 24px)' } : undefined}>
               {/* Product Title */}
               <div className="space-y-1">
                 <label className="font-bold text-slate-700">Product Title *</label>
@@ -2130,10 +2208,9 @@ const ProductSellerDashboard = ({
               </div>
             </form>
           </div>
-        </div>
+
+
       )}
-    </div>
-  );
-};
+
 
 export default ProductSellerDashboard;

@@ -8,6 +8,7 @@ import MainLayout from './layouts/MainLayout.jsx';
 import PageLoader from './components/layout/PageLoader.jsx';
 import ScrollToTop from './components/layout/ScrollToTop.jsx';
 import AndroidBackButton from './components/AndroidBackButton.jsx';
+import AppSplash from './components/AppSplash';
 import AppStatusBar from './components/AppStatusBar.jsx';
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
 import AuthModal from './components/widgets/AuthModal.jsx';
@@ -88,6 +89,7 @@ function App() {
       <ErrorBoundary>
         <BrowserRouter>
         <AndroidBackButton />
+        <AppSplash />
           <AppStatusBar />
           <ScrollToTop />
           {/* Global Guest Auth Popup Modal */}
