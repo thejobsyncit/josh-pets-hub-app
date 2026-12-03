@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Camera, Loader2, Save, Store, Phone, MapPin, FileText } from 'lucide-react';
 
 const inputCls =
@@ -50,6 +50,9 @@ const AppProfileForm = ({
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [errors]);
 
+  const [logoFailed, setLogoFailed] = useState(false);
+  useEffect(() => { setLogoFailed(false); }, [formData.avatar]);
+
   const digits = (e) => onChange({ target: { name: e.target.name, value: e.target.value.replace(/\D/g, '') } });
   const shopLetter = String(formData.businessName || 'S').charAt(0).toUpperCase();
   const bioLen = String(formData.bio || '').trim().length;
@@ -62,8 +65,8 @@ const AppProfileForm = ({
       <section className="rounded-3xl bg-white border border-slate-100 shadow-sm p-4 space-y-4">
         <div className="flex items-center gap-4">
           <label className="relative shrink-0 cursor-pointer">
-            {formData.avatar ? (
-              <img src={formData.avatar} alt="Shop logo" className="w-20 h-20 rounded-3xl object-cover border-4 border-white shadow-md" />
+            {formData.avatar && !logoFailed ? (
+              <img src={formData.avatar} alt="" onError={() => setLogoFailed(true)} className="w-20 h-20 rounded-3xl object-cover border-4 border-white shadow-md" />
             ) : (
               <span className="w-20 h-20 rounded-3xl bg-[#0F2E23] text-[#ffd000] flex items-center justify-center text-3xl font-extrabold shadow-md">
                 {shopLetter}
@@ -153,7 +156,7 @@ const AppProfileForm = ({
 
       {/* Business proof */}
       <Card title="Business proof" Icon={FileText}>
-        <Field label="Licence type" error={errors.govtProofType}>
+        <Field label="Licence type" hint={formData.govtProofType || ''} error={errors.govtProofType}>
           <select name="govtProofType" value={formData.govtProofType || ''} onChange={onChange} className={selectCls}>
             {showCurrentProof && <option value={formData.govtProofType}>{formData.govtProofType}</option>}
             {proofOptions.map((opt) => (

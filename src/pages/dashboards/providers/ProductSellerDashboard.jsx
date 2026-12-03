@@ -6,7 +6,7 @@ import {
   TrendingUp, DollarSign, CheckCircle2, AlertTriangle, AlertCircle,
   Truck, ArrowUpRight, Sparkles, Star, X, Check,
   Store, ExternalLink, ShieldCheck, MapPin, CheckCircle, Settings, Wallet,
-  UploadCloud, Upload, Image as ImageIcon, Download, RefreshCw, SlidersHorizontal, FileSpreadsheet
+  UploadCloud, Upload, Image as ImageIcon, Download, RefreshCw, SlidersHorizontal, FileSpreadsheet, ArrowLeft
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ProviderProfileSection from '../../../components/dashboards/ProviderProfileSection.jsx';
@@ -193,8 +193,8 @@ const SAMPLE_CUSTOMER_ORDERS = [
   }
 ];
 
-const ProductSellerDashboard = ({ 
-  currentProvider, 
+const ProductSellerDashboard = ({
+  currentProvider,
   onOpenSubscriptionModal,
   onOpenPlanDetails,
   subscription,
@@ -242,8 +242,8 @@ const ProductSellerDashboard = ({
       return;
     }
     const phoneToKeep = (user?.mobile || user?.phone || '').trim();
-    const result = await dispatch(updateProfile({ 
-      name: profileName.trim(), 
+    const result = await dispatch(updateProfile({
+      name: profileName.trim(),
       businessName: profileName.trim(),
       mobile: phoneToKeep,
       phone: phoneToKeep
@@ -553,8 +553,8 @@ const ProductSellerDashboard = ({
     const finalImage = formImages.trim() || PRESET_PRODUCT_IMAGES[0].url;
     const regularPrice = Number(formPrice);
     const salePrice = formDiscountPrice ? Number(formDiscountPrice) : null;
-    const discountPct = (salePrice && regularPrice > salePrice) 
-      ? Math.round(((regularPrice - salePrice) / regularPrice) * 100) 
+    const discountPct = (salePrice && regularPrice > salePrice)
+      ? Math.round(((regularPrice - salePrice) / regularPrice) * 100)
       : 0;
 
     const baseSlug = formName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
@@ -575,8 +575,8 @@ const ProductSellerDashboard = ({
       images: [finalImage],
       description: formDescription.trim(),
       ingredients: formIngredients.split(',').map(s => s.trim()).filter(Boolean),
-      isFeatured: formIsFeatured,
-      isBestSeller: formIsBestSeller,
+      isFeatured: isApp ? false : formIsFeatured,
+      isBestSeller: isApp ? false : formIsBestSeller,
       requiresPrescription: formRequiresPrescription,
       sellerId: user?.id || user?._id || 'seller_prod',
       sellerName: user?.businessName || user?.name || 'Verified Product Seller',
@@ -762,10 +762,10 @@ const ProductSellerDashboard = ({
   const navItems = [
     { id: 'profile', label: 'Store Profile & Plan', icon: Store },
     { id: 'products', label: 'Products & Inventory', icon: Package, count: productsList.length },
-    { 
-      id: 'low_stock', 
-      label: 'Low Stock Alerts', 
-      icon: AlertTriangle, 
+    {
+      id: 'low_stock',
+      label: 'Low Stock Alerts',
+      icon: AlertTriangle,
       count: stats.lowStock + stats.outOfStock,
       alertBadge: (stats.lowStock + stats.outOfStock) > 0
     },
@@ -777,15 +777,15 @@ const ProductSellerDashboard = ({
 
   return (
     <div className="min-h-[calc(100vh-104px)] bg-[#FAF9F5] text-slate-900 font-sans selection:bg-[#0F2E23]/20 selection:text-[#0F2E23] flex flex-col lg:flex-row">
-      
-      {/* 
+
+      {/*
         ========================================================
         LEFT SIDEBAR: NAVIGATION & PROFILE
         ========================================================
       */}
       <aside style={isApp ? { display: 'none' } : undefined} className="w-full lg:w-72 shrink-0 bg-white border-r border-slate-200 relative lg:sticky top-0 lg:top-[104px] h-auto lg:h-[calc(100vh-104px)] flex flex-col justify-between overflow-y-auto z-10 shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
         <div className="p-6 pt-6 lg:pt-12 space-y-8">
-          
+
           {/* Profile Widget */}
           <div className="flex flex-col items-center text-center space-y-4">
             <div className="w-full px-4">
@@ -829,13 +829,13 @@ const ProductSellerDashboard = ({
                     key={item.id}
                     onClick={() => handleTabChange(item.id)}
                     className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl transition-all duration-300 group ${
-                      activeTab === item.id 
-                        ? 'bg-[#0F2E23] text-white shadow-md' 
+                      activeTab === item.id
+                        ? 'bg-[#0F2E23] text-white shadow-md'
                         : 'text-slate-500 hover:bg-emerald-50 hover:text-emerald-700'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <item.icon size={18} className={activeTab === item.id ? 'text-amber-400' : 'text-slate-400 group-hover:text-emerald-600'} /> 
+                      <item.icon size={18} className={activeTab === item.id ? 'text-amber-400' : 'text-slate-400 group-hover:text-emerald-600'} />
                       <span className="font-bold text-sm tracking-wide">{item.label}</span>
                     </div>
                     {item.count !== undefined && (
@@ -855,22 +855,23 @@ const ProductSellerDashboard = ({
         </div>
       </aside>
 
-      {/* 
+      {/*
         ========================================================
         RIGHT MAIN CONTENT
         ========================================================
       */}
-      <main className={isApp ? 'flex-1 min-w-0 px-3 pt-3 pb-24 overflow-x-hidden' : 'flex-1 min-w-0 px-6 lg:px-8 pt-12 pb-10 overflow-x-hidden'}>
+      <main className={isApp ? 'flex-1 min-w-0 px-4 pt-3 pb-28 overflow-x-hidden' : 'flex-1 min-w-0 px-6 lg:px-8 pt-12 pb-10 overflow-x-hidden'}>
         {isApp && activeTab !== 'home' && (
-          <div className="mb-3">
+          <div className="flex items-center gap-1 mb-4 -ml-2">
             <button
               type="button"
               onClick={() => handleTabChange('home')}
-              className="mb-2 flex items-center gap-1.5 text-sm font-bold text-[#0F2E23]"
+              aria-label="Back to seller home"
+              className="w-11 h-11 rounded-full flex items-center justify-center text-[#0F2E23] active:bg-slate-200"
             >
-              <span aria-hidden="true">←</span> Seller home
+              <ArrowLeft size={22} />
             </button>
-            <h1 className="text-lg font-black text-[#0F2E23]">
+            <h1 className="text-xl font-black text-[#0F2E23]">
               {navItems.find((n) => n.id === activeTab)?.label || 'Seller Dashboard'}
             </h1>
           </div>
@@ -933,7 +934,7 @@ const ProductSellerDashboard = ({
                 <div className="text-[10px] text-emerald-600 font-black uppercase tracking-wider mt-2 relative z-10">Ready to ship</div>
               </div>
 
-              <div 
+              <div
                 onClick={() => handleTabChange('low_stock')}
                 className="bg-white border border-slate-200 p-5 rounded-2xl hover:border-amber-500/70 transition duration-300 shadow-sm hover:shadow-md group relative overflow-hidden cursor-pointer"
                 title="Click to view Low Stock & Reorder Alert Center"
@@ -1454,7 +1455,7 @@ const ProductSellerDashboard = ({
                 </div>
                 <h3 className="text-lg font-black text-[#0F2E23]">All Inventory Healthy!</h3>
                 <p className="text-xs text-slate-500 max-w-md mx-auto">
-                  None of your products are at or below your alert threshold of {lowStockThreshold} units. 
+                  None of your products are at or below your alert threshold of {lowStockThreshold} units.
                   Your store is fully stocked and ready to fulfill orders.
                 </p>
                 <div className="pt-2 flex justify-center gap-3">
@@ -1648,7 +1649,7 @@ const ProductSellerDashboard = ({
            ========================================================================= */}
         {activeTab === 'orders' && (
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className={isApp ? 'hidden' : 'bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3'}>
               <div>
                 <h3 className="font-bold text-sm sm:text-base text-slate-800">
                   Customer Orders & Fulfillment
@@ -1775,12 +1776,12 @@ const ProductSellerDashboard = ({
               <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
                 <span className="text-slate-400 text-[11px] font-bold uppercase tracking-wider block">Inventory Health</span>
                 <h3 className="text-2xl font-sans font-black tracking-tight lining-nums tabular-nums text-emerald-700 mt-1">
-                  {stats.total > 0 ? Math.round((stats.inStock / stats.total) * 100) : 100}%
+                  {stats.total > 0 ? `${Math.round((stats.inStock / stats.total) * 100)}%` : '—'}
                 </h3>
                 <div className="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden">
                   <div
                     className="bg-emerald-500 h-2 rounded-full"
-                    style={{ width: `${stats.total > 0 ? (stats.inStock / stats.total) * 100 : 100}%` }}
+                    style={{ width: `${stats.total > 0 ? (stats.inStock / stats.total) * 100 : 0}%` }}
                   />
                 </div>
               </div>
@@ -1861,6 +1862,16 @@ const ProductSellerDashboard = ({
         />
       )}
 
+      {!isApp && isProductModalOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div onClick={() => setIsProductModalOpen(false)} className="fixed inset-0 bg-[#0F2E23]/40 backdrop-blur-sm"></div>
+          <div className="relative bg-white w-full max-w-2xl border border-slate-200 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] z-10 overflow-hidden">
+            <div className="px-5 py-4 bg-[#0F2E23] text-white flex justify-between items-center shrink-0">
+              <h3 className="font-black text-base text-[#ffd000]">{isEditing ? 'Edit Product' : 'Post New Product'}</h3>
+              <button type="button" onClick={() => setIsProductModalOpen(false)} className="text-slate-300 hover:text-white cursor-pointer" aria-label="Close">
+                <X size={20} />
+              </button>
+            </div>
             {/* Modal Scrollable Form Body */}
             <form onSubmit={handleSubmitProduct} className="p-5 overflow-y-auto space-y-4 text-xs" style={isApp ? { paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 24px)' } : undefined}>
               {/* Product Title */}
@@ -2045,8 +2056,8 @@ const ProductSellerDashboard = ({
                 <div
                   onClick={() => productImageInputRef.current?.click()}
                   className={`border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-all duration-200 group ${
-                    productImageError 
-                      ? 'border-rose-400 bg-rose-50/40 hover:bg-rose-50/70' 
+                    productImageError
+                      ? 'border-rose-400 bg-rose-50/40 hover:bg-rose-50/70'
                       : 'border-slate-300 hover:border-emerald-600 bg-slate-50/60 hover:bg-emerald-50/30'
                   }`}
                 >
@@ -2110,8 +2121,8 @@ const ProductSellerDashboard = ({
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-                          {formImages.startsWith('data:') 
-                            ? 'Custom uploaded image (Ready to save)' 
+                          {formImages.startsWith('data:')
+                            ? 'Custom uploaded image (Ready to save)'
                             : 'Product image set'}
                         </p>
                       </div>
@@ -2208,9 +2219,10 @@ const ProductSellerDashboard = ({
               </div>
             </form>
           </div>
-
-
+        </div>
       )}
-
+    </div>
+  );
+};
 
 export default ProductSellerDashboard;

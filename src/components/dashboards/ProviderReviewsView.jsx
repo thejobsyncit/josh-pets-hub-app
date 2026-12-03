@@ -441,6 +441,9 @@ const ProviderReviewsView = ({
   const storageKey = `joshpetshub_${storageKeyPrefix}_reviews_v2`;
 
   const [reviews, setReviews] = useState(() => {
+    if (isApp) {
+      return Array.isArray(defaultReviews) ? defaultReviews : [];
+    }
     try {
       const stored = safeGetItem(storageKey);
       if (stored) {
@@ -500,9 +503,28 @@ const ProviderReviewsView = ({
 
   // Metrics computation matching Vet Dashboard
   const { averageRating, totalReviewsCount, starBreakdown } = useMemo(() => {
+    if (isApp) {
+      const n = reviews.length;
+      const tally = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+      let sum = 0;
+      reviews.forEach((r) => {
+        const v = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 0)));
+        tally[v] += 1;
+        sum += v;
+      });
+      return {
+        averageRating: n ? (sum / n).toFixed(1) : '0.0',
+        totalReviewsCount: n,
+        starBreakdown: [5, 4, 3, 2, 1].map((star) => ({
+          star,
+          count: tally[star],
+          pct: n ? `${Math.round((tally[star] / n) * 100)}%` : '0%'
+        }))
+      };
+    }
     const totalCount = reviews.length * 40; // Matching Vet Dashboard scaled representation (120)
     const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-    
+
     // Default weights mirroring 4.9 rating
     counts[5] = Math.round(totalCount * 0.9);
     counts[4] = totalCount - counts[5];
@@ -532,8 +554,18 @@ const ProviderReviewsView = ({
         </div>
       </div>
 
+      {isApp && reviews.length === 0 && (
+        <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center">
+          <div className="w-14 h-14 rounded-full bg-amber-50 text-amber-400 flex items-center justify-center mx-auto mb-3">
+            <Star size={26} />
+          </div>
+          <p className="font-black text-[#0F2E23]">No reviews yet</p>
+          <p className="text-sm text-slate-500 mt-1">Reviews from your buyers will show here.</p>
+        </div>
+      )}
+
       {/* Rating & Distribution Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className={isApp && reviews.length === 0 ? 'hidden' : 'grid grid-cols-1 md:grid-cols-3 gap-6'}>
         <div className="bg-[#0F2E23] text-white rounded-2xl p-6 shadow-md flex flex-col items-center justify-center text-center">
           <h3 className="text-5xl font-black text-amber-300 mb-2">{averageRating}</h3>
           <div className="flex items-center gap-1 text-amber-300 mb-3">
@@ -556,7 +588,7 @@ const ProviderReviewsView = ({
         <div className="md:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3 flex flex-col justify-center">
           {starBreakdown.map((item) => (
             <div key={item.star} className="flex items-center gap-3">
-              <span className="text-xs font-bold text-slate-500 w-12">{item.star} Stars</span>
+              <span className="text-xs font-bold text-slate-500 w-12">{item.star} {item.star === 1 ? 'Star' : 'Stars'}</span>
               <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-amber-400 rounded-full transition-all duration-500"
@@ -572,9 +604,9 @@ const ProviderReviewsView = ({
       </div>
 
       {/* Verified Testimonials List */}
-      <div className="space-y-4 pt-4">
-        <h3 className="text-sm font-black text-[#0F2E23] uppercase tracking-widest">
-          Verified Customer Testimonials
+      <div className={isApp && reviews.length === 0 ? 'hidden' : 'space-y-4 pt-4'}>
+        <h3 className={isApp ? 'text-base font-black text-[#0F2E23]' : 'text-sm font-black text-[#0F2E23] uppercase tracking-widest'}>
+          {isApp ? 'What buyers say' : 'Verified Customer Testimonials'}
         </h3>
 
         {reviews.map((rev) => (

@@ -5,7 +5,7 @@ import { updateProfile, logout } from '../../../store/slices/authSlice.js';
 import {
   PawPrint, Calendar, Star, TrendingUp, IndianRupee, Clock, MapPin, 
   MessageSquare, Plus, Search, ChevronRight, Phone, ShieldCheck, Mail, Heart, Settings,
-  Tag, ShoppingBag, Store, AlertCircle, LayoutDashboard, LogOut, CheckCircle, X, Send, CreditCard, Loader2, Edit3, Check, Menu
+  Tag, ShoppingBag, Store, AlertCircle, LayoutDashboard, LogOut, CheckCircle, X, Send, CreditCard, Loader2, Edit3, Check, Menu, ArrowLeft
 } from 'lucide-react';
 import { apiRequest } from '../../../services/api.js';
 import toast from 'react-hot-toast';
@@ -22,9 +22,9 @@ import ProviderReviewsView from '../../../components/dashboards/ProviderReviewsV
 import AppSellerHome from '../../../components/dashboards/AppSellerHome.jsx';
 import AppPostPet from '../../../components/dashboards/AppPostPet.jsx';
 
-const PetSellerDashboard = ({ 
-  currentProvider, 
-  profiles, 
+const PetSellerDashboard = ({
+  currentProvider,
+  profiles,
   handleToggleOnline,
   onOpenSubscriptionModal,
   onOpenPlanDetails,
@@ -71,10 +71,10 @@ const PetSellerDashboard = ({
       return;
     }
     const phoneToKeep = (user?.mobile || user?.phone || '').trim();
-    const result = await dispatch(updateProfile({ 
-      name: profileName.trim(), 
+    const result = await dispatch(updateProfile({
+      name: profileName.trim(),
       businessName: profileName.trim(),
-      avatar: profileAvatar, 
+      avatar: profileAvatar,
       profilePicture: profileAvatar,
       mobile: phoneToKeep,
       phone: phoneToKeep
@@ -168,7 +168,7 @@ const PetSellerDashboard = ({
   const [imageFile, setImageFile] = useState(null);
   const [vaccinationFile, setVaccinationFile] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  
+
   // Payment Method States (Issue 15)
   const [paymentMethod, setPaymentMethod] = useState('upi'); // 'upi' | 'card'
   const [cardForm, setCardForm] = useState({
@@ -273,9 +273,14 @@ const PetSellerDashboard = ({
     setDescription('');
     setQuantity(1);
     setImageFile(null);
+    if (isApp) {
+      const savedCity = user?.city || String(user?.location || '').split(',')[0].trim();
+      setLocation(savedCity || '');
+      setContactPhone(String(user?.mobile || user?.phone || '').replace(/\D/g, '').slice(-10));
+    }
     setShowAddForm(true);
   };
-  
+
   // Payment Modal State
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
@@ -379,7 +384,7 @@ const PetSellerDashboard = ({
           const MAX_HEIGHT = 400;
           let width = img.width;
           let height = img.height;
-          
+
           if (width > height) {
             if (width > MAX_WIDTH) {
               height *= MAX_WIDTH / width;
@@ -416,6 +421,12 @@ const PetSellerDashboard = ({
     if (editListingId) {
        await finalizeListingSubmission();
        return;
+    }
+
+    // App: publishing is free during launch (no payment popup)
+    if (isApp) {
+      await finalizeListingSubmission();
+      return;
     }
 
     // Show the payment modal
@@ -553,8 +564,8 @@ const PetSellerDashboard = ({
       quantity: parseInt(quantity) || 1,
       images: imageFile ? [imageFile] : undefined,
       vaccinationCertificate: vaccinationFile || undefined,
-      paymentStatus: 'paid',
-      paymentAmount: 200
+      paymentStatus: isApp ? 'waived' : 'paid',
+      paymentAmount: isApp ? 0 : 200
     };
 
     try {
@@ -566,10 +577,10 @@ const PetSellerDashboard = ({
       });
 
       if (data.success) {
-        toast.success(editListingId ? 'Listing updated successfully!' : 'Payment successful! Your pet listing has been published.');
+        toast.success(editListingId ? 'Listing updated successfully!' : (isApp ? 'Your pet listing is published.' : 'Payment successful! Your pet listing has been published.'));
         setShowPaymentModal(false);
         setShowAddForm(false);
-        
+
         // Clear inputs
         setEditListingId(null);
         setTitle('');
@@ -581,7 +592,7 @@ const PetSellerDashboard = ({
         setImageFile(null);
         setVaccinationFile(null);
         setQuantity(1);
-        
+
         // Refresh listings immediately
         fetchListings();
       }
@@ -608,7 +619,7 @@ const PetSellerDashboard = ({
   const activePets = useMemo(() => (Array.isArray(myPets) ? myPets.filter(p => p && p.status !== 'Sold Out' && (p.quantity ?? 1) > 0) : []), [myPets]);
   const soldOutPets = useMemo(() => (Array.isArray(myPets) ? myPets.filter(p => p && (p.status === 'Sold Out' || p.quantity === 0)) : []), [myPets]);
   const petsWithSales = useMemo(() => (Array.isArray(myPets) ? myPets.filter(p => p && ((p.soldCount || 0) > 0 || p.status === 'Sold Out' || p.quantity === 0)) : []), [myPets]);
-  
+
   const totalDiscountGiven = useMemo(() => (Array.isArray(myPets) ? myPets.reduce((acc, curr) => {
     if (curr?.originalPrice && curr?.price && curr.originalPrice > curr.price) {
       return acc + (curr.originalPrice - curr.price);
@@ -623,7 +634,7 @@ const PetSellerDashboard = ({
     soldOutCount: soldOutPets.length,
     totalOrders: petsWithSales.reduce((acc, curr) => acc + (curr.soldCount || 1), 0),
     revenue: petsWithSales.reduce((acc, curr) => acc + ((curr.soldCount || 1) * (curr.price || 0)), 0),
-    discounts: totalDiscountGiven || 1500, 
+    discounts: totalDiscountGiven || 1500,
     inquiries: 12,
     rating: currentProvider?.rating || 4.9,
     reviews: currentProvider?.reviewsCount || 100
@@ -644,8 +655,8 @@ const PetSellerDashboard = ({
 
   return (
     <div className="min-h-[calc(100vh-104px)] bg-[#FAF9F5] text-slate-900 font-sans selection:bg-[#0F2E23]/20 selection:text-[#0F2E23] flex flex-col lg:flex-row">
-      
-      {/* 
+
+      {/*
         ========================================================
         LEFT SIDEBAR: NAVIGATION & PROFILE
         ========================================================
@@ -653,7 +664,7 @@ const PetSellerDashboard = ({
       {!isApp && (
                   <aside className={isApp ? 'hidden' : 'w-full lg:w-72 shrink-0 bg-white border-r border-slate-200 relative lg:sticky top-0 lg:top-[104px] h-auto lg:h-[calc(100vh-104px)] flex flex-col justify-between overflow-y-auto z-10 shadow-[4px_0_24px_rgba(0,0,0,0.02)]'}>
         <div className="p-6 pt-6 lg:pt-12 space-y-8">
-          
+
           {/* Profile Widget */}
           <div className="flex flex-col items-center text-center space-y-4">
             <div className="w-full px-4">
@@ -696,13 +707,13 @@ const PetSellerDashboard = ({
                   <button
                     onClick={() => handleTabChange(item.id)}
                     className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl transition-all duration-300 group ${
-                      activeTab === item.id 
-                        ? 'bg-[#0F2E23] text-white shadow-md' 
+                      activeTab === item.id
+                        ? 'bg-[#0F2E23] text-white shadow-md'
                         : 'text-slate-500 hover:bg-emerald-50 hover:text-emerald-700'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <item.icon size={18} className={activeTab === item.id ? 'text-amber-400' : 'text-slate-400 group-hover:text-emerald-600'} /> 
+                      <item.icon size={18} className={activeTab === item.id ? 'text-amber-400' : 'text-slate-400 group-hover:text-emerald-600'} />
                       <span className="font-bold text-sm tracking-wide">{item.label}</span>
                     </div>
                     {item.count !== undefined && (
@@ -735,7 +746,7 @@ const PetSellerDashboard = ({
       </aside>
             )}
 
-      {/* 
+      {/*
         ========================================================
         RIGHT MAIN CONTENT
         ========================================================
@@ -825,13 +836,23 @@ const PetSellerDashboard = ({
               </>
             )}
 
-                  <main className={isApp ? 'flex-1 min-w-0 px-3 pt-3 pb-10 overflow-x-hidden' : 'flex-1 min-w-0 px-6 lg:px-8 pt-12 pb-10 overflow-x-hidden'}>
-              {isApp && (
-                <h1 className={activeTab === 'home' ? 'hidden' : 'text-lg font-black text-[#0F2E23] mb-3'}>
-                  {navItems.find((n) => n.id === activeTab)?.label || 'Seller Dashboard'}
-                </h1>
+                  <main className={isApp ? 'flex-1 min-w-0 px-4 pt-3 pb-28 overflow-x-hidden' : 'flex-1 min-w-0 px-6 lg:px-8 pt-12 pb-10 overflow-x-hidden'}>
+              {isApp && activeTab !== 'home' && (
+                <div className="flex items-center gap-1 mb-4 -ml-2">
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('home')}
+                    aria-label="Back to seller home"
+                    className="w-11 h-11 rounded-full flex items-center justify-center text-[#0F2E23] active:bg-slate-200"
+                  >
+                    <ArrowLeft size={22} />
+                  </button>
+                  <h1 className="text-xl font-black text-[#0F2E23]">
+                    {navItems.find((n) => n.id === activeTab)?.label || 'Seller Dashboard'}
+                  </h1>
+                </div>
               )}
-        
+
         {/* Header Area */}
                 {activeTab !== 'profile' && !isApp ? (
           <>
@@ -844,7 +865,7 @@ const PetSellerDashboard = ({
                   Track your pet inventory, sales, and buyer leads in real-time.
                 </p>
               </div>
-              
+
               <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-start">
                 <button
                   onClick={handleAddNew}
@@ -867,7 +888,7 @@ const PetSellerDashboard = ({
               </div>
             </div>
 
-            {/* 
+            {/*
               ========================================================
               CUSTOM SELLER KPI METRICS
               ========================================================
@@ -889,7 +910,7 @@ const PetSellerDashboard = ({
                           </div>
                         )}
                         <div className={isApp ? 'hidden' : 'grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 mb-10'}>
-          
+
           <div className="bg-white border border-slate-200 p-5 rounded-2xl hover:border-[#0F2E23]/30 transition duration-300 shadow-sm hover:shadow-md group">
             <div className="flex justify-between items-center mb-4">
               <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Total Pets Listed</span>
@@ -958,12 +979,12 @@ const PetSellerDashboard = ({
           </>
         ) : null}
 
-        {/* 
+        {/*
           ========================================================
           TAB CONTENT
           ========================================================
         */}
-        <div className={isApp ? (['inventory', 'orders', 'inquiries'].includes(activeTab) ? 'bg-white rounded-2xl p-3 border border-slate-200 min-h-[300px] shadow-sm' : 'min-h-[300px]') : 'bg-white rounded-3xl p-8 lg:p-4 lg:p-10 border border-slate-200 min-h-[500px] shadow-sm'}>
+        <div className={isApp ? 'min-h-[300px]' : 'bg-white rounded-3xl p-8 lg:p-4 lg:p-10 border border-slate-200 min-h-[500px] shadow-sm'}>
                         {isApp && activeTab === 'home' && (
                           <AppSellerHome
                             name={displayName}
@@ -983,29 +1004,20 @@ const PetSellerDashboard = ({
                                                         }}
                           />
                         )}
-                        {isApp && activeTab !== 'home' && (
-                          <button
-                            type="button"
-                            onClick={() => handleTabChange('home')}
-                            className="mb-3 flex items-center gap-1.5 text-sm font-bold text-[#0F2E23]"
-                          >
-                            <span aria-hidden="true">←</span> Seller home
-                          </button>
-                        )}
             {activeTab === 'inventory' && (
-              <div className="space-y-8 animate-in fade-in zoom-in-95 duration-300">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <h2 className="text-xl font-sans font-black text-[#0F2E23] flex items-center gap-2">
+              <div className={isApp ? 'space-y-4' : 'space-y-8 animate-in fade-in zoom-in-95 duration-300'}>
+                <div className={isApp ? 'block' : 'flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4'}>
+                  <h2 className={`${isApp ? 'hidden' : 'flex'} text-xl font-sans font-black text-[#0F2E23] items-center gap-2`}>
                     <PawPrint size={22} className="text-[#ffd000]" /> Manage Pet Listings
                   </h2>
                   <div className="relative">
                     <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input 
-                      type="text" 
-                      placeholder="Search your pets..." 
+                    <input
+                      type="text"
+                      placeholder="Search your pets..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-[#0F2E23] focus:ring-1 focus:ring-[#0F2E23] w-64 transition shadow-sm"
+                      className={`bg-white border border-slate-200 rounded-xl pl-9 pr-4 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-[#0F2E23] focus:ring-1 focus:ring-[#0F2E23] transition shadow-sm ${isApp ? 'w-full h-12 text-base' : 'w-64 py-2 text-sm'}`}
                     />
                   </div>
                 </div>
@@ -1074,17 +1086,17 @@ const PetSellerDashboard = ({
                     return (
                       <div key={pet._id} className={`group bg-white border ${isSold ? 'border-rose-200' : 'border-slate-200'} rounded-2xl overflow-hidden hover:border-[#0F2E23]/30 transition duration-300 flex flex-col shadow-sm hover:shadow-lg ${isSold ? 'opacity-80' : ''}`}>
                         <div className="relative h-64 overflow-hidden bg-slate-100">
-                          <img 
-                            src={pet.images?.[0] || 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=800&auto=format&fit=crop'} 
+                          <img
+                            src={pet.images?.[0] || 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=800&auto=format&fit=crop'}
                             alt={pet.title}
                             className={`w-full h-full object-cover group-hover:scale-105 transition duration-700 ${isSold ? 'grayscale opacity-80' : ''}`}
                           />
-                          
+
                           {/* Tags overlay */}
                           <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-black text-[#0F2E23] uppercase tracking-widest shadow-sm">
                             {pet.petType}
                           </div>
-                          
+
                           {isSold ? (
                             <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px] flex items-center justify-center z-10">
                               <span className="bg-[#0F2E23] text-white px-5 py-2.5 text-sm font-black tracking-widest uppercase rotate-[-12deg] shadow-xl border-2 border-white">
@@ -1097,22 +1109,22 @@ const PetSellerDashboard = ({
                             </div>
                           )}
                         </div>
-                        
+
                         <div className="p-5 flex flex-col flex-1 space-y-4">
                           <h3 className="font-sans font-black text-[#0F2E23] text-base leading-tight line-clamp-2">{pet.title}</h3>
-                          
+
                           <div className="flex items-center justify-between text-[11px] font-black text-slate-500 uppercase tracking-wider mb-2">
                             <span className="bg-slate-50 px-2.5 py-1 rounded-md border border-slate-100">{pet.breed}</span>
                             <span className="bg-slate-50 px-2.5 py-1 rounded-md border border-slate-100">{pet.age}</span>
                           </div>
-                          
+
                           {(pet.soldCount > 0 || isSold) && (
                             <div className="bg-emerald-50 border border-emerald-100 p-2.5 rounded-xl flex items-center justify-between text-xs">
                               <span className="font-bold text-emerald-700 flex items-center gap-1.5"><IndianRupee size={14}/> Sold: {pet.soldCount || (isSold ? 1 : 0)}</span>
                               <span className="font-black text-emerald-700">₹{((pet.soldCount || (isSold ? 1 : 0)) * (pet.price || 0)).toLocaleString('en-IN')}</span>
                             </div>
                           )}
-                          
+
                           <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-auto">
                             <div>
                               {pet.originalPrice && pet.originalPrice > pet.price && (
@@ -1123,7 +1135,7 @@ const PetSellerDashboard = ({
                               </div>
                             </div>
                             <div className="flex gap-2">
-                              <button 
+                              <button
                                 onClick={() => handleTabChange('inquiries')}
                                 className="px-2 py-2 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 transition flex items-center justify-center"
                                 title="View Buyer Leads"
@@ -1131,7 +1143,7 @@ const PetSellerDashboard = ({
                                 <MessageSquare size={16} />
                               </button>
                               {!isSold && (
-                                <button 
+                                <button
                                   onClick={() => handleSellOne(pet._id || pet._id)}
                                   className="px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-700 transition flex items-center justify-center gap-1 text-xs font-black uppercase tracking-wider"
                                   title="Mark 1 Sold Offline"
@@ -1139,7 +1151,7 @@ const PetSellerDashboard = ({
                                   Sell (-)
                                 </button>
                               )}
-                              <button 
+                              <button
                                 onClick={isSold ? undefined : () => handleEditListing(pet)}
                                 disabled={isSold}
                                 className={`px-2 py-2 rounded-xl border transition flex items-center justify-center gap-1.5 text-xs font-black uppercase tracking-wider ${isSold ? 'border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed' : 'border-[#0F2E23] text-[#0F2E23] hover:bg-[#0F2E23] hover:text-white bg-white'}`}
@@ -1160,7 +1172,7 @@ const PetSellerDashboard = ({
 
           {activeTab === 'orders' && (
             <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
-              <h2 className="text-xl font-sans font-black text-[#0F2E23] flex items-center gap-2">
+              <h2 className={`${isApp ? 'hidden' : 'flex'} text-xl font-sans font-black text-[#0F2E23] items-center gap-2`}>
                 <IndianRupee size={22} className="text-[#ffd000]" /> Sales & Orders History
               </h2>
               {petsWithSales.length === 0 ? (
@@ -1229,14 +1241,14 @@ const PetSellerDashboard = ({
             </div>
           )}
           {activeTab === 'inquiries' && (
-              <div className="space-y-8 animate-in fade-in zoom-in-95 duration-300">
+              <div className={isApp ? 'space-y-4' : 'space-y-8 animate-in fade-in zoom-in-95 duration-300'}>
                 <div className="flex justify-between items-center">
-                  <h2 className="text-xl font-sans font-black text-[#0F2E23] flex items-center gap-2">
+                  <h2 className={`${isApp ? 'hidden' : 'flex'} text-xl font-sans font-black text-[#0F2E23] items-center gap-2`}>
                     <MessageSquare size={22} className="text-[#ffd000]" /> Buyer Leads & Inquiries
                   </h2>
-                  <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">12 Total Leads</span>
+                  <span className={`${isApp ? 'hidden' : ''} text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full`}>{inquiries.length} Total Leads</span>
                 </div>
-                
+
                 {activeChatContact ? (
                   <div className="border border-slate-200 bg-white rounded-2xl flex flex-col h-[600px] shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-300">
                     <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
@@ -1255,7 +1267,7 @@ const PetSellerDashboard = ({
                         </div>
                       </div>
                     </div>
-                    
+
                     <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-6 bg-[#FAF9F5] space-y-4">
                       {loadingChat ? (
                         <p className="text-center text-slate-400 text-xs font-bold animate-pulse py-10">Loading conversation...</p>
@@ -1269,12 +1281,12 @@ const PetSellerDashboard = ({
                             m.sender === 'provider' ||
                             (user?.name && m.sender?.name && user.name.toLowerCase() === m.sender.name.toLowerCase())
                           );
-                          
+
                           return (
                             <div key={m._id || index} className={`flex w-full ${isMe ? 'justify-end' : 'justify-start'}`}>
                               <div className={`max-w-[85%] sm:max-w-md p-3.5 text-xs shadow-sm rounded-2xl ${
-                                isMe 
-                                  ? 'bg-[#0F2E23] text-[#FAF9F5] rounded-br-none shadow-md ml-auto' 
+                                isMe
+                                  ? 'bg-[#0F2E23] text-[#FAF9F5] rounded-br-none shadow-md ml-auto'
                                   : 'bg-white border border-slate-200 text-slate-700 rounded-bl-none shadow-sm mr-auto'
                               }`}>
                                 <p className="leading-relaxed whitespace-pre-wrap">{m.messageText}</p>
@@ -1290,9 +1302,9 @@ const PetSellerDashboard = ({
                       )}
                       <div ref={messagesEndRef} />
                     </div>
-                    
+
                     <form onSubmit={handleSendChatMessage} className="p-4 bg-white border-t border-slate-200 flex gap-3 shrink-0">
-                      <input 
+                      <input
                         type="text"
                         value={newChatMessage}
                         onChange={(e) => setNewChatMessage(e.target.value)}
@@ -1331,7 +1343,7 @@ const PetSellerDashboard = ({
                         </div>
                         <p className="text-[10px] font-black text-[#ffd000] mb-3 uppercase tracking-widest bg-[#0F2E23] inline-block px-2.5 py-1 rounded-md">Interested in: {inquiry.pet}</p>
                         <p className="text-sm text-slate-600 font-medium leading-relaxed">"{inquiry.message}"</p>
-                        
+
                         <div className="mt-4 pt-4 border-t border-slate-200 flex gap-3">
                           <button onClick={() => handleOpenChat(inquiry)} className="px-5 py-2.5 bg-[#0F2E23] text-white text-xs font-black uppercase tracking-wider rounded-xl hover:bg-[#163e30] transition shadow-sm">Reply to Lead</button>
                           <button className="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 text-xs font-black uppercase tracking-wider rounded-xl hover:bg-slate-50 transition">Mark as Read</button>
@@ -1411,8 +1423,8 @@ const PetSellerDashboard = ({
       {showAddForm && !isApp && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
           <div onClick={handleAttemptCloseAddForm} className="fixed inset-0 bg-[#0F2E23]/40 backdrop-blur-sm"></div>
-          
-          <form 
+
+          <form
             onSubmit={triggerPayment}
             className="relative bg-white w-full max-w-2xl border border-slate-200 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] z-10 animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
           >
@@ -1605,15 +1617,15 @@ const PetSellerDashboard = ({
             </div>
 
             <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end gap-3 shrink-0">
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={handleAttemptCloseAddForm}
                 className="px-6 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-black text-xs uppercase tracking-wider hover:bg-slate-100 transition shadow-sm cursor-pointer"
               >
                 Cancel
               </button>
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 className="px-6 py-2.5 rounded-xl bg-[#0F2E23] hover:bg-[#163e30] text-white font-black text-xs uppercase tracking-wider transition shadow-md cursor-pointer"
               >
                 {editListingId ? 'Update Listing' : 'Publish Listing'}
@@ -1626,7 +1638,7 @@ const PetSellerDashboard = ({
       {/* CANCEL CONFIRMATION POPUP / MODAL (Issue 16) */}
       {showCancelConfirmModal && (
         <div className="fixed inset-0 z-[75] flex items-center justify-center p-4">
-          <div 
+          <div
             onClick={() => setShowCancelConfirmModal(false)}
             className="fixed inset-0 bg-[#0F2E23]/60 backdrop-blur-xs animate-in fade-in duration-200"
           ></div>
@@ -1667,7 +1679,7 @@ const PetSellerDashboard = ({
       )}
 
       {/* PAYMENT MODAL (Issue 15) */}
-      {showPaymentModal && (
+      {showPaymentModal && !isApp && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-[#0F2E23]/60 backdrop-blur-md"></div>
           

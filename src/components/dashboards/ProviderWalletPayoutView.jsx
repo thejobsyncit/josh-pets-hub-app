@@ -28,7 +28,16 @@ const ProviderWalletPayoutView = ({
   const [activeSubTab, setActiveSubTab] = useState('bookings'); // 'bookings' | 'payouts'
 
   // Financial Metrics State
-  const [metrics, setMetrics] = useState({
+  const [metrics, setMetrics] = useState(isApp ? {
+    totalBookingsReceived: 0,
+    totalPaidBookings: 0,
+    totalEarningsGenerated: 0,
+    pendingEarnings: 0,
+    availablePayoutBalance: 0,
+    totalWithdrawn: 0,
+    totalCompletedPayouts: 0,
+    reservedPayouts: 0
+  } : {
     totalBookingsReceived: 0,
     totalPaidBookings: 0,
     totalEarningsGenerated: initialBalance + escrowAmount,
@@ -43,7 +52,13 @@ const ProviderWalletPayoutView = ({
   const [payoutsHistory, setPayoutsHistory] = useState([]);
 
   // Bank Account State
-  const [bankDetails, setBankDetails] = useState({
+  const [bankDetails, setBankDetails] = useState(isApp ? {
+    accountHolder: user?.businessName || user?.name || '',
+    bankName: '',
+    accountNumberMasked: '',
+    ifsc: '',
+    isVerified: false
+  } : {
     accountHolder: user?.businessName || user?.name || `${serviceCategory} Partner`,
     bankName: 'HDFC Bank',
     accountNumberMasked: '••••••••4321',
@@ -122,7 +137,7 @@ const ProviderWalletPayoutView = ({
   const handleOpenBankModal = () => {
     setBankForm({
       accountHolder: bankDetails.accountHolder || user?.businessName || user?.name || '',
-      bankName: bankDetails.bankName || 'HDFC Bank',
+      bankName: bankDetails.bankName || (isApp ? '' : 'HDFC Bank'),
       accountNumber: '',
       confirmAccountNumber: '',
       ifsc: bankDetails.ifsc || ''
@@ -286,10 +301,10 @@ const ProviderWalletPayoutView = ({
   };
 
   return (
-    <div className="space-y-8 animate-fadeIn text-slate-800">
-      
+    <div className={isApp ? 'space-y-4 text-slate-800' : 'space-y-8 animate-fadeIn text-slate-800'}>
+
       {/* 1. Header Section */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 pb-6">
+      <div className={isApp ? 'hidden' : 'flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 pb-6'}>
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h2 className="text-2xl font-black text-[#0F2E23]">Earnings & Wallet</h2>
@@ -312,7 +327,7 @@ const ProviderWalletPayoutView = ({
           >
             <RefreshCw size={16} className={isLoading ? 'animate-spin text-emerald-700' : ''} />
           </button>
-          
+
           <button
             type="button"
             onClick={() => handleOpenWithdrawModal(null, 'bank')}
@@ -343,9 +358,9 @@ const ProviderWalletPayoutView = ({
 
       {/* 2. Primary Financial KPI Cards Grid */}
       <div className={isApp ? 'grid grid-cols-1 gap-3 [&>div]:min-h-0' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5'}>
-        
+
         {/* Available for Payout Card */}
-        <div className="bg-gradient-to-br from-[#0F2E23] to-[#1a4a3a] text-white p-4 sm:p-5 rounded-2xl shadow-md relative overflow-hidden flex flex-col justify-between min-h-[170px]">
+        <div className={`bg-gradient-to-br from-[#0F2E23] to-[#1a4a3a] text-white p-4 sm:p-5 rounded-2xl shadow-md relative overflow-hidden flex flex-col justify-between ${isApp ? 'gap-3' : 'min-h-[170px]'}`}>
           <div className="absolute right-[-10px] bottom-[-10px] w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
           <div>
             <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 block mb-1">
@@ -355,7 +370,27 @@ const ProviderWalletPayoutView = ({
               ₹{metrics.availablePayoutBalance.toLocaleString('en-IN')}
             </div>
           </div>
-          <div className="pt-3.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-t border-emerald-800/60 text-[11px]">
+          {isApp && (
+            <div className="pt-3.5 grid grid-cols-2 gap-2 border-t border-emerald-800/60">
+              <button
+                type="button"
+                onClick={() => handleOpenWithdrawModal(null, 'bank')}
+                disabled={metrics.availablePayoutBalance <= 0}
+                className="h-11 rounded-xl bg-[#ffd000] text-[#0F2E23] text-sm font-black flex items-center justify-center gap-1.5 disabled:opacity-40"
+              >
+                <Landmark size={16} /> To bank
+              </button>
+              <button
+                type="button"
+                onClick={() => handleOpenWithdrawModal(null, 'upi')}
+                disabled={metrics.availablePayoutBalance <= 0}
+                className="h-11 rounded-xl bg-white/10 border border-white/25 text-white text-sm font-black flex items-center justify-center gap-1.5 disabled:opacity-40"
+              >
+                <CreditCard size={16} /> To UPI
+              </button>
+            </div>
+          )}
+          <div className={isApp ? 'hidden' : 'pt-3.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-t border-emerald-800/60 text-[11px]'}>
             <span className="text-emerald-200 font-semibold flex items-center gap-1 min-w-0">
               <ShieldCheck size={13} className="text-emerald-400 shrink-0" />
               <span className="truncate">Ready to Withdraw</span>
@@ -446,14 +481,19 @@ const ProviderWalletPayoutView = ({
           <div>
             <div className="flex items-center gap-2">
               <h4 className="font-black text-sm text-[#0F2E23]">
-                {bankDetails.bankName || 'Primary Bank Account'}
+                {bankDetails.bankName || (isApp ? 'Bank account' : 'Primary Bank Account')}
               </h4>
-              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded-full flex items-center gap-1">
-                <ShieldCheck size={11} /> Verified for Payouts
-              </span>
+              {bankDetails.isVerified && (
+                <span className="text-[10px] bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <ShieldCheck size={11} /> Verified for Payouts
+                </span>
+              )}
             </div>
-            {isApp && (
-                          <div className="mt-1.5 space-y-1 text-xs font-mono text-slate-500">
+            {isApp && !bankDetails.accountNumberMasked && (
+              <p className="mt-1 text-xs text-slate-500">Add your bank account to receive payouts.</p>
+            )}
+            {isApp && bankDetails.accountNumberMasked && (
+                          <div className="mt-1.5 space-y-1 text-xs text-slate-500">
                             <p>A/C: <span className="font-bold text-slate-700">{bankDetails.accountNumberMasked}</span></p>
                             <p>IFSC: <span className="font-bold text-slate-700">{bankDetails.ifsc}</span></p>
                             <p>Holder: <span className="font-bold text-slate-700">{bankDetails.accountHolder}</span></p>
@@ -470,7 +510,7 @@ const ProviderWalletPayoutView = ({
           onClick={handleOpenBankModal}
           className="px-4 py-2 border border-slate-300 hover:border-emerald-600 bg-white hover:bg-emerald-50/50 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer shrink-0"
         >
-          Update Bank Details
+          {isApp && !bankDetails.accountNumberMasked ? 'Add bank account' : 'Update Bank Details'}
         </button>
       </div>
 
@@ -485,7 +525,7 @@ const ProviderWalletPayoutView = ({
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
           }`}
         >
-          <FileText size={15} /> Verified Paid Bookings ({bookingsList.length})
+          <FileText size={15} /> {isApp ? `Earnings (${bookingsList.length})` : `Verified Paid Bookings (${bookingsList.length})`}
         </button>
 
         <button
@@ -497,7 +537,7 @@ const ProviderWalletPayoutView = ({
               : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
           }`}
         >
-          <Landmark size={15} /> Payout Withdrawal Requests ({payoutsHistory.length})
+          <Landmark size={15} /> {isApp ? `Payouts (${payoutsHistory.length})` : `Payout Withdrawal Requests (${payoutsHistory.length})`}
         </button>
       </div>
 
@@ -507,8 +547,8 @@ const ProviderWalletPayoutView = ({
           {bookingsList.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-400">
               <FileText size={28} className="mx-auto mb-2 text-slate-300" />
-              <p className="font-bold text-sm text-slate-500">No verified bookings yet</p>
-              <p className="text-[11px] mt-1">When pet parents book and pay online, earnings will appear here.</p>
+              <p className="font-bold text-sm text-slate-500">{/product/i.test(serviceCategory) ? 'No paid orders yet' : 'No verified bookings yet'}</p>
+              <p className="text-[11px] mt-1">{/product/i.test(serviceCategory) ? 'When customers order and pay online, earnings will appear here.' : 'When pet parents book and pay online, earnings will appear here.'}</p>
             </div>
           ) : (
             bookingsList.map((item) => (
@@ -625,7 +665,7 @@ const ProviderWalletPayoutView = ({
             <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-400">
               <Landmark size={28} className="mx-auto mb-2 text-slate-300" />
               <p className="font-bold text-sm text-slate-500">No payout requests yet</p>
-              <p className="text-[11px] mt-1">Use the payout buttons above to withdraw cleared earnings.</p>
+              <p className="text-[11px] mt-1">Use the buttons in the balance card to withdraw cleared earnings.</p>
             </div>
           ) : (
             payoutsHistory.map((po) => (
