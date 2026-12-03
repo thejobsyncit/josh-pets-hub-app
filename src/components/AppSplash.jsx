@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { SplashScreen } from '@capacitor/splash-screen';
 
 /*
   AppSplash: animated splash for the Android app only.
@@ -9,26 +10,28 @@ import { Capacitor } from '@capacitor/core';
 */
 
 const PAW_COUNT = 7;
-const HOLD_MS = 4800; // time before the exit fade starts
-const EXIT_MS = 600;
+const HOLD_MS = 3000; // time before the exit fade starts (was 4800)
+const EXIT_MS = 400;
 const SHOP_NAME = 'Josh Pets Hub';
 const TAGLINE = 'Love. Care. Companionship.';
 
 const CSS = `
 .jph-splash{position:fixed;inset:0;z-index:99999;overflow:hidden;
-  background:linear-gradient(90deg,#fcec8c,#d8ba50);
+  background:#EEDC75;
   opacity:1;transform:scale(1);
   transition:opacity ${EXIT_MS}ms cubic-bezier(.55,.05,.9,.5),transform ${EXIT_MS}ms cubic-bezier(.55,.05,.9,.5);}
+.jph-splash::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,#fcec8c,#d8ba50);animation:jph-fade 500ms ease-out both;}
 .jph-splash.jph-leaving{opacity:0;transform:scale(1.08);}
 .jph-splash.jph-leaving-fast{transition-duration:300ms;}
 
 .jph-blob{position:absolute;border-radius:999px;background:rgba(255,255,255,.35);
-  animation:jph-fade 1600ms ease-out 100ms both;}
+  animation:jph-fade 900ms ease-out 0ms both;}
 .jph-blob-a{left:-60px;top:8%;width:220px;height:220px;}
 .jph-blob-b{right:-90px;bottom:12%;width:260px;height:260px;background:rgba(46,125,50,.12);}
 
 .jph-paw-wrap{position:absolute;width:26px;height:26px;pointer-events:none;
-  animation:jph-paw 1400ms ease-out both;}
+  animation:jph-paw 1100ms ease-out both;}
 .jph-paw{position:relative;width:26px;height:26px;}
 .jph-toe{position:absolute;background:#2e7d32;}
 
@@ -36,12 +39,12 @@ const CSS = `
   align-items:center;justify-content:center;pointer-events:none;}
 
 .jph-logo-in{position:relative;width:min(100vw,68vh);height:min(100vw,68vh);
-  animation:jph-logo-in 1000ms cubic-bezier(.34,1.56,.64,1) 2100ms both;}
+  animation:jph-logo-in 800ms cubic-bezier(.34,1.56,.64,1) 300ms both;}
 .jph-logo-breathe{position:relative;width:100%;height:100%;
-  animation:jph-breathe 1600ms ease-in-out 3200ms infinite alternate;}
+  animation:jph-breathe 1600ms ease-in-out 1100ms infinite alternate;}
 .jph-logo-img{width:100%;height:100%;object-fit:contain;display:block;}
 .jph-ring{position:absolute;left:6%;right:6%;top:6%;bottom:6%;border-radius:999px;
-  border:3px solid rgba(46,125,50,.45);animation:jph-ring 1400ms ease-out 2500ms both;}
+  border:3px solid rgba(46,125,50,.45);animation:jph-ring 1200ms ease-out 600ms both;}
 
 .jph-heart{position:absolute;bottom:40%;color:#e8665a;
   animation:jph-heart 2400ms ease-out infinite both;}
@@ -50,9 +53,9 @@ const CSS = `
 .jph-title{font-size:26px;font-weight:800;letter-spacing:.5px;color:#1f4d24;
   display:inline-block;animation:jph-letter 500ms cubic-bezier(.34,1.56,.64,1) both;}
 .jph-tag{font-size:13px;color:#1f4d24;margin-top:2px;opacity:.75;
-  animation:jph-tag 800ms ease-out 3900ms both;}
+  animation:jph-tag 600ms ease-out 1700ms both;}
 
-.jph-dots{display:flex;gap:8px;margin-top:22px;animation:jph-fade 500ms ease-out 3600ms both;}
+.jph-dots{display:flex;gap:8px;margin-top:22px;animation:jph-fade 400ms ease-out 1500ms both;}
 .jph-dot{width:9px;height:9px;border-radius:5px;background:#2e7d32;
   animation:jph-dot 1000ms ease-in-out infinite;}
 
@@ -147,6 +150,11 @@ export default function AppSplash({ onFinish }) {
   }, []);
 
   useEffect(() => {
+    if (!isApp) return;
+    SplashScreen.hide({ fadeOutDuration: 150 }).catch(() => {});
+  }, [isApp]);
+
+  useEffect(() => {
     if (!isApp) return undefined;
     const hold = reduceMotion ? 1200 : HOLD_MS;
     const exit = reduceMotion ? 300 : EXIT_MS;
@@ -188,7 +196,7 @@ export default function AppSplash({ onFinish }) {
             style={{
               left: `calc(50% + ${side * 26 - 13}px)`,
               top: `${88 - (i * 62) / PAW_COUNT}%`,
-              animationDelay: `${150 + i * 270}ms`,
+              animationDelay: `${i * 110}ms`,
               '--rot': `${side * 12}deg`,
             }}
           >
@@ -202,9 +210,9 @@ export default function AppSplash({ onFinish }) {
           <div className="jph-logo-breathe">
             <div className="jph-ring" />
             <img className="jph-logo-img" src={logoSrc} alt="" />
-            <span className="jph-heart" style={{ left: '22%', fontSize: 18, animationDelay: '3100ms' }}>♥</span>
-            <span className="jph-heart" style={{ left: '50%', fontSize: 16, animationDelay: '3800ms' }}>♥</span>
-            <span className="jph-heart" style={{ right: '20%', fontSize: 18, animationDelay: '4400ms' }}>♥</span>
+            <span className="jph-heart" style={{ left: '22%', fontSize: 18, animationDelay: '1200ms' }}>♥</span>
+            <span className="jph-heart" style={{ left: '50%', fontSize: 16, animationDelay: '1700ms' }}>♥</span>
+            <span className="jph-heart" style={{ right: '20%', fontSize: 18, animationDelay: '2200ms' }}>♥</span>
           </div>
         </div>
 
@@ -213,7 +221,7 @@ export default function AppSplash({ onFinish }) {
             <span
               key={i}
               className="jph-title"
-              style={{ animationDelay: `${3000 + i * 45}ms` }}
+              style={{ animationDelay: `${1100 + i * 35}ms` }}
             >
               {ch === ' ' ? '\u00A0' : ch}
             </span>
