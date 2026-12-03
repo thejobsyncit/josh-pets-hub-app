@@ -44,4 +44,6 @@ __pycache__/
 archify/
 
 
+*.jks
+*.keystore
 *.bak
