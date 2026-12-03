@@ -2487,7 +2487,26 @@ const AccountDashboard = () => {
               </h2>
 
               {/* Active Service Pass / Membership Section in Profile (shown only when payment is verified) */}
-              {isValidPaidMembership ? (
+              {isValidPaidMembership && isApp ? (
+  <div className="rounded-2xl p-4 bg-[#0F2E23] border border-[#D4AF37]/50 text-white flex items-center gap-3">
+    <div className="min-w-0 flex-1">
+      <p className="text-[10px] font-black uppercase tracking-widest text-[#D4AF37]">
+        {isVipMember ? 'VIP Member' : 'Standard Member'}
+      </p>
+      <p className="text-sm font-bold text-[#F3E5AB] truncate">
+        {membership.packageName || 'Service Pass'}
+      </p>
+      <p className="text-[11px] text-white/70 mt-0.5">Valid 1 year • Active</p>
+    </div>
+    <button
+      type="button"
+      onClick={() => handleDownloadMembershipBill(membership)}
+      className="shrink-0 px-3 py-2 rounded-xl bg-[#D4AF37] text-stone-950 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+    >
+      <Download size={13} /> Bill
+    </button>
+  </div>
+) : isValidPaidMembership ? (
                 <div className={`rounded-2xl p-4 sm:p-5 border text-white relative transition-all ${
                   isVipMember
                     ? 'bg-[#0F2E23] border-[#D4AF37]/90 shadow-[0_4px_18px_rgba(212,175,55,0.18)]'
