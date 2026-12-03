@@ -851,6 +851,12 @@ const Navbar = () => {
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex">
           <div onClick={() => setIsMobileMenuOpen(false)} className="fixed inset-0 bg-primary/40 backdrop-blur-sm"></div>
+                    {isApp && (
+                      <div
+                        className="fixed top-0 left-0 w-[85%] max-w-sm bg-primary z-[60] pointer-events-none"
+                        style={{ height: 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))' }}
+                      />
+                    )}
 
           <div className="relative w-[85%] max-w-sm bg-primary text-white shadow-2xl flex flex-col justify-between p-6 overflow-y-auto"
                            style={{ paddingTop: 'calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 24px)', paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 24px)' }}>

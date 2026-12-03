@@ -2680,7 +2680,7 @@ const AccountDashboard = () => {
                 )}
                 <div className={`pt-4 border-t border-beige/80 space-y-3 ${isApp && !showPasswordFields ? 'hidden' : ''}`}>
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-primary uppercase tracking-wider">
+                    <label className={`text-xs font-bold text-primary uppercase tracking-wider ${isApp ? 'hidden' : ''}`}>
                       Change Password
                     </label>
                   </div>
