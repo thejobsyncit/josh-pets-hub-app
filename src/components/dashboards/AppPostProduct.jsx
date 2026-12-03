@@ -369,8 +369,6 @@ const AppPostProduct = ({
             </Field>
 
             <div className="space-y-2">
-              <Switch label="Featured product" checked={Boolean(formIsFeatured)} onChange={setFormIsFeatured} />
-              <Switch label="Best seller badge" checked={Boolean(formIsBestSeller)} onChange={setFormIsBestSeller} />
               <Switch label="Needs a prescription" checked={Boolean(formRequiresPrescription)} onChange={setFormRequiresPrescription} />
             </div>
 
