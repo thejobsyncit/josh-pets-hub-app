@@ -2,6 +2,7 @@ import { apiRequest } from '../services/api.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import {
   Lock, Mail, User, ShieldCheck, Sparkles, ArrowRight,
   Briefcase, Phone, Eye, EyeOff, Search, MapPin, AlertCircle,
@@ -338,6 +339,7 @@ const HereForDropdown = ({ value, onChange, error }) => {
 };
 
 const Login = () => {
+  const isApp = Capacitor.isNativePlatform();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -1512,11 +1514,22 @@ const Login = () => {
   })();
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-6 sm:py-10 px-2.5 sm:px-4 bg-gradient-to-b from-[#f0f5fa] via-secondary to-[#f8fafc]">
-      <div className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div
+      className={isApp ? 'jph-login min-h-screen bg-white' : 'min-h-[85vh] flex items-center justify-center py-6 sm:py-10 px-2.5 sm:px-4 bg-gradient-to-b from-[#f0f5fa] via-secondary to-[#f8fafc]'}
+      style={isApp ? { paddingBottom: 'calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 32px)' } : undefined}
+    >
+      {isApp && (
+        <style>{`
+          .jph-login input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([maxlength="1"]),
+          .jph-login select { font-size: 16px; min-height: 52px; border-radius: 14px; }
+          .jph-login .jph-tabs button { min-height: 46px; font-size: 14px; }
+          .jph-login button[type="submit"] { min-height: 52px; font-size: 14px; border-radius: 14px; }
+        `}</style>
+      )}
+      <div className={isApp ? 'w-full bg-white' : 'w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200'}>
 
         {/* Top Header Branding Banner */}
-        <div className="bg-[#0F2E23] px-4 sm:px-6 py-5 sm:py-6 text-center text-white relative">
+        <div className={`${isApp ? 'hidden' : ''} bg-[#0F2E23] px-4 sm:px-6 py-5 sm:py-6 text-center text-white relative`}>
           <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
             <img
               src="/logo.png"
@@ -1538,7 +1551,7 @@ const Login = () => {
           </p>
         </div>
 
-        <div className="p-3.5 sm:p-6 md:p-8 space-y-4 sm:space-y-6">
+        <div className={isApp ? 'px-5 pt-8 space-y-5' : 'p-3.5 sm:p-6 md:p-8 space-y-4 sm:space-y-6'}>
           {/* =========================================================================
               OTP VERIFICATION VIEW (Triggered after Register is clicked)
              ========================================================================= */}
@@ -1729,7 +1742,7 @@ const Login = () => {
             <div className="space-y-4">
 
               {/* Login Role Switcher Tabs */}
-              <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <div className="jph-tabs flex bg-slate-100 p-1 rounded-xl border border-slate-200">
                 <button
                   type="button"
                   onClick={() => {
@@ -1743,7 +1756,7 @@ const Login = () => {
                     }`}
                 >
                   <User size={14} />
-                  <span>Pet Parent / User</span>
+                  <span>{isApp ? 'Pet Parent' : 'Pet Parent / User'}</span>
                 </button>
 
                 <button
@@ -1759,22 +1772,22 @@ const Login = () => {
                     }`}
                 >
                   <Briefcase size={14} />
-                  <span>Service Provider</span>
+                  <span>{isApp ? 'Provider' : 'Service Provider'}</span>
                 </button>
               </div>
 
               <form onSubmit={handleLoginSubmit} className="space-y-4">
                 <div className="text-center space-y-1 pb-1">
-                  <span className={`text-[10px] uppercase tracking-widest font-bold px-2.5 py-0.5 rounded-full border ${loginRoleTab === 'provider'
+                  <span className={`${isApp ? 'hidden' : ''} text-[10px] uppercase tracking-widest font-bold px-2.5 py-0.5 rounded-full border ${loginRoleTab === 'provider'
                       ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                       : 'bg-blue-50 text-[#15559c] border-blue-100'
                     }`}>
                     {loginRoleTab === 'provider' ? '💼 SERVICE PROVIDER PORTAL' : '👤 PET PARENT PORTAL'}
                   </span>
-                  <h2 className="font-serif text-lg md:text-xl font-bold text-slate-800 pt-1">
-                    {loginRoleTab === 'provider' ? 'Service Provider Login' : 'Pet Parent Login'}
+                  <h2 className={isApp ? 'font-serif text-2xl font-bold text-slate-800' : 'font-serif text-lg md:text-xl font-bold text-slate-800 pt-1'}>
+                    {isApp ? (loginRoleTab === 'provider' ? 'Provider login' : 'Welcome back') : (loginRoleTab === 'provider' ? 'Service Provider Login' : 'Pet Parent Login')}
                   </h2>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className={`${isApp ? 'hidden' : ''} text-xs text-slate-500 font-medium`}>
                     {loginRoleTab === 'provider'
                       ? 'Access appointments, manage service catalog, schedule & payouts'
                       : 'Access your orders, prescriptions & adoption applications'}
@@ -1782,7 +1795,7 @@ const Login = () => {
                 </div>
 
                 {/* Quick 1-Click Demo Accounts */}
-                {loginRoleTab === 'provider' ? (
+                {loginRoleTab === 'provider' && !isApp ? (
                   <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl space-y-2">
                     <span className="text-[11px] font-bold text-emerald-900 flex items-center gap-1">
                       <Sparkles size={12} className="text-emerald-600" /> Quick 1-Click Provider Test Logins:
@@ -1993,8 +2006,8 @@ const Login = () => {
                     {(loading || verifyingOtp)
                       ? 'VERIFYING...'
                       : loginRoleTab === 'provider'
-                        ? 'LOGIN TO PROVIDER DASHBOARD'
-                        : 'LOGIN TO USER DASHBOARD'}
+                        ? (isApp ? 'LOG IN' : 'LOGIN TO PROVIDER DASHBOARD')
+                        : (isApp ? 'LOG IN' : 'LOGIN TO USER DASHBOARD')}
                   </span>
                   <ArrowRight size={14} />
                 </button>
@@ -2010,7 +2023,7 @@ const Login = () => {
                     }}
                     className="text-[#15559c] font-bold hover:underline cursor-pointer bg-transparent border-0 inline"
                   >
-                    {loginRoleTab === 'provider' ? 'Register as Service Provider' : 'Create Pet Parent Account'}
+                    {isApp ? 'Sign up' : (loginRoleTab === 'provider' ? 'Register as Service Provider' : 'Create Pet Parent Account')}
                   </button>
                 </div>
 
@@ -2035,7 +2048,7 @@ const Login = () => {
             <div className="space-y-4">
 
               {/* Registration Sub-Role Switcher */}
-              <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <div className="jph-tabs flex bg-slate-100 p-1 rounded-xl border border-slate-200">
                 <button
                   type="button"
                   onClick={() => setRegisterRoleTab('user')}
@@ -2057,7 +2070,7 @@ const Login = () => {
                     }`}
                 >
                   <Briefcase size={14} />
-                  <span>Service Provider</span>
+                  <span>{isApp ? 'Provider' : 'Service Provider'}</span>
                 </button>
               </div>
 

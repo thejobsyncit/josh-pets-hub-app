@@ -10,6 +10,8 @@ import { register } from '../../store/slices/authSlice.js';
 import { fetchCart, openCart } from '../../store/slices/cartSlice.js';
 import { fetchWishlist } from '../../store/slices/wishlistSlice.js';
 import { validateEmailFormat } from '../../utils/emailValidator.js';
+import { apiRequest } from '../../services/api.js';
+import { Capacitor } from '@capacitor/core';
 
 // Country Dial Codes with flags, ISO standards & national phone number lengths
 const COUNTRY_DIAL_CODES = [
@@ -199,7 +201,7 @@ const HereForDropdown = ({ value, onChange, error }) => {
       {/* Dropdown Closed Trigger Container */}
       <div
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full px-3.5 py-2 border rounded-xl text-xs md:text-sm bg-white flex items-center justify-between cursor-pointer transition select-none shadow-xs ${
+        className={`jph-herefor w-full px-3.5 py-2 border rounded-xl text-xs md:text-sm bg-white flex items-center justify-between cursor-pointer transition select-none shadow-xs ${
           error
             ? 'border-red-500 ring-2 ring-red-100'
             : isOpen
@@ -253,6 +255,7 @@ const HereForDropdown = ({ value, onChange, error }) => {
 };
 
 const LeadConsultationModal = () => {
+  const isApp = Capacitor.isNativePlatform();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { isAuthenticated, loading } = useSelector((state) => state.auth);
@@ -465,6 +468,7 @@ const LeadConsultationModal = () => {
   };
 
   useEffect(() => {
+    if (isApp) return; // App: open only when a guest taps cart, wishlist, etc.
     // Show popup after 5 seconds delay when visiting the site if not closed during current session and not logged in
     const hasBeenClosed = sessionStorage.getItem('joshpetshub_lead_modal_closed');
     if (!hasBeenClosed && !isAuthenticated) {
@@ -823,7 +827,22 @@ const LeadConsultationModal = () => {
   if (!isOpen || isAuthenticated) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] overflow-y-auto bg-black/75 backdrop-blur-xs p-3 sm:p-5 flex flex-col items-center justify-start sm:justify-center animate-in fade-in duration-200">
+    <div
+      className={isApp ? 'jph-reg fixed inset-0 z-[100] bg-white flex flex-col' : 'fixed inset-0 z-[100] overflow-y-auto bg-black/75 backdrop-blur-xs p-3 sm:p-5 flex flex-col items-center justify-start sm:justify-center animate-in fade-in duration-200'}
+      style={isApp ? {
+        paddingTop: 'var(--safe-area-inset-top, env(safe-area-inset-top, 0px))',
+        paddingBottom: 'var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))'
+      } : undefined}
+    >
+      {isApp && (
+        <style>{`
+          .jph-reg input:not([type="checkbox"]):not([type="radio"]),
+          .jph-reg select { font-size: 16px; min-height: 52px; border-radius: 14px; }
+          .jph-reg .jph-herefor { font-size: 16px; min-height: 52px; border-radius: 14px; }
+          .jph-reg .jph-tabs button { min-height: 44px; font-size: 14px; }
+          .jph-reg button[type="submit"] { min-height: 52px; font-size: 15px; border-radius: 14px; }
+        `}</style>
+      )}
       {/* Semi-transparent Backdrop Overlay */}
       <div
         onClick={handleClose}
@@ -831,7 +850,7 @@ const LeadConsultationModal = () => {
       ></div>
 
       {/* Main Popup Modal Window */}
-      <div className="relative bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200 z-10 flex flex-col min-h-0 max-h-[82vh] sm:max-h-[85vh] my-auto">
+      <div className={isApp ? 'relative bg-white w-full z-10 flex flex-col flex-1 min-h-0' : 'relative bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200 z-10 flex flex-col min-h-0 max-h-[82vh] sm:max-h-[85vh] my-auto'}>
         {/* Close Button X */}
         <button
           onClick={handleClose}
@@ -842,33 +861,35 @@ const LeadConsultationModal = () => {
         </button>
 
         {/* Header Branding (Compact) */}
-        <div className="pt-3.5 pb-2 px-4 sm:px-6 text-center bg-gradient-to-b from-emerald-50/60 to-white relative shrink-0">
-          <div className="flex items-center justify-center gap-2 mb-1">
-            <img 
-              src="/logo.png" 
-              alt="JOSH PETS HUB Logo" 
-              className="h-8 sm:h-9 w-auto object-contain" 
+        <div className={isApp ? 'pt-5 pb-2 px-5 text-left bg-white relative shrink-0' : 'pt-3.5 pb-2 px-4 sm:px-6 text-center bg-gradient-to-b from-emerald-50/60 to-white relative shrink-0'}>
+          <div className={`${isApp ? 'hidden' : 'flex'} items-center justify-center gap-2 mb-1`}>
+            <img
+              src="/logo.png"
+              alt="JOSH PETS HUB Logo"
+              className="h-8 sm:h-9 w-auto object-contain"
             />
             <span className="text-[#0F2E23] flex items-center font-black tracking-tight text-lg sm:text-xl">
               J
               <div className="relative mx-0.5 flex items-center justify-center bg-[#0F2E23] rounded-full w-4 h-4 sm:w-5 sm:h-5 shadow-xs">
                 <PawPrint size={11} className="text-orange-500 fill-orange-500" />
               </div>
-              SH 
-              <span className="ml-1 sm:ml-1.5 text-[#0F2E23]">PETS</span> 
+              SH
+              <span className="ml-1 sm:ml-1.5 text-[#0F2E23]">PETS</span>
               <span className="ml-1 sm:ml-1.5 text-[#0F2E23]">HUB</span>
             </span>
           </div>
 
-          <p className="text-[10.5px] sm:text-[11px] text-slate-500 font-medium mt-0.5 max-w-sm mx-auto">
-            {hideProviderTab || activeTab === 'user'
-              ? 'Please fill in your details to register as a Pet Parent / User'
-              : 'Join as a verified Service Provider / Business Partner'}
+          <p className={isApp ? 'font-serif text-2xl font-bold text-slate-800 pr-10' : 'text-[10.5px] sm:text-[11px] text-slate-500 font-medium mt-0.5 max-w-sm mx-auto'}>
+            {isApp
+              ? 'Create account'
+              : hideProviderTab || activeTab === 'user'
+                ? 'Please fill in your details to register as a Pet Parent / User'
+                : 'Join as a verified Service Provider / Business Partner'}
           </p>
 
           {/* DUAL TAB SWITCHER HEADER (Hidden when requested from adoption) */}
           {!hideProviderTab && (
-            <div className="mt-2 flex bg-slate-100 p-0.5 rounded-xl max-w-md mx-auto border border-slate-200">
+            <div className={`jph-tabs ${isApp ? 'mt-4' : 'mt-2'} flex bg-slate-100 p-0.5 rounded-xl max-w-md mx-auto border border-slate-200`}>
               {/* Tab 1: Register as User */}
               <button
                 type="button"
@@ -880,7 +901,7 @@ const LeadConsultationModal = () => {
                 }`}
               >
                 <User size={12} />
-                <span>Register as User</span>
+                <span>{isApp ? 'Pet Parent' : 'Register as User'}</span>
               </button>
 
               {/* Tab 2: Register as Service Provider */}
@@ -894,14 +915,14 @@ const LeadConsultationModal = () => {
                 }`}
               >
                 <Briefcase size={12} />
-                <span>Service Provider</span>
+                <span>{isApp ? 'Provider' : 'Service Provider'}</span>
               </button>
             </div>
           )}
         </div>
 
         {/* Scrollable Form Body with explicit min-h-0 and flex-1 */}
-        <div className="overflow-y-auto flex-1 min-h-0 px-4 sm:px-6 py-2.5 space-y-2 text-xs custom-scrollbar">
+        <div className={isApp ? 'overflow-y-auto flex-1 min-h-0 px-5 py-4 space-y-3 text-sm' : 'overflow-y-auto flex-1 min-h-0 px-4 sm:px-6 py-2.5 space-y-2 text-xs custom-scrollbar'}>
           {/* =============================================================
               TAB 1: USER REGISTRATION FORM
              ============================================================= */}
@@ -1150,12 +1171,12 @@ const LeadConsultationModal = () => {
 
               {/* Password Rules Badge */}
               <div className="bg-blue-50/60 p-2 rounded-lg text-[9.5px] sm:text-[10px] text-[#0f3d6b] font-medium space-y-0.5 border border-blue-100 leading-tight">
-                <span className="font-bold text-[#15559c] block">Password Rules (8-10 chars):</span>
-                <p>• At least 1 Capital (A-Z), 1 Small (a-z), 1 Number (0-9), & 1 Special char (!@#$%^&*)</p>
+                <span className={`${isApp ? 'hidden' : 'block'} font-bold text-[#15559c]`}>Password Rules (8-10 chars):</span>
+                <p>{isApp ? '8–10 characters with A–Z, a–z, 0–9 and a symbol like !@#$' : '• At least 1 Capital (A-Z), 1 Small (a-z), 1 Number (0-9), & 1 Special char (!@#$%^&*)'}</p>
               </div>
 
               {/* State & Searchable City Grid */}
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className={isApp ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-2.5'}>
                 <div>
                   <select
                     value={userState}
@@ -1425,12 +1446,12 @@ const LeadConsultationModal = () => {
 
               {/* Password Rules Badge */}
               <div className="bg-blue-50/60 p-2 rounded-lg text-[9.5px] sm:text-[10px] text-[#0f3d6b] font-medium space-y-0.5 border border-blue-100 leading-tight">
-                <span className="font-bold text-[#15559c] block">Password Rules (Max 10 chars):</span>
-                <p>• At least 1 Capital (A-Z), 1 Small (a-z), 1 Number (0-9), & 1 Special char (!@#$%^&*)</p>
+                <span className={`${isApp ? 'hidden' : 'block'} font-bold text-[#15559c]`}>Password Rules (Max 10 chars):</span>
+                <p>{isApp ? '8–10 characters with A–Z, a–z, 0–9 and a symbol like !@#$' : '• At least 1 Capital (A-Z), 1 Small (a-z), 1 Number (0-9), & 1 Special char (!@#$%^&*)'}</p>
               </div>
 
               {/* State & Searchable City Grid */}
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className={isApp ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-2.5'}>
                 <div>
                   <select
                     value={providerState}
@@ -1505,3 +1526,5 @@ const LeadConsultationModal = () => {
 };
 
 export default LeadConsultationModal;
+
+
